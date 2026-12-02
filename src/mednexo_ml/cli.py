@@ -1,0 +1,301 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from mednexo_ml import __version__
+from mednexo_ml.catalog import CatalogError, validate_catalog
+from mednexo_ml.config import ConfigError, load_config
+from mednexo_ml.corpus import generate
+from mednexo_ml.eval.metrics import char_error_rate
+from mednexo_ml.export.onnx import build_smoke_model
+from mednexo_ml.hub import HubClient, HubError
+from mednexo_ml.provenance import build_run, write_run
+from mednexo_ml.shards import (
+    ManifestError,
+    make_record,
+    pending,
+    read_manifest,
+    summarize,
+    verify,
+    write_manifest,
+)
+from mednexo_ml.shards.build import build_from_corpus
+from mednexo_ml.train.dummy import train_from_manifest
+
+
+def _cmd_version(_args: argparse.Namespace) -> int:
+    print(f"mednexo-ml {__version__}")
+    return 0
+
+
+def _cmd_corpus_generate(args: argparse.Namespace) -> int:
+    cases = generate(args.out, count=args.count, seed=args.seed)
+    print(json.dumps({"generated": len(cases), "out": str(args.out)}, ensure_ascii=False))
+    return 0
+
+
+def _cmd_shard_build(args: argparse.Namespace) -> int:
+    records = build_from_corpus(
+        args.corpus,
+        args.out,
+        shard_size=args.shard_size,
+        task=args.task,
+    )
+    print(json.dumps(summarize(records), ensure_ascii=False))
+    return 0
+
+
+def _cmd_shard_status(args: argparse.Namespace) -> int:
+    records = read_manifest(args.manifest)
+    print(
+        json.dumps(
+            {"summary": summarize(records), "pending": pending(records)},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_shard_verify(args: argparse.Namespace) -> int:
+    errors = verify(read_manifest(args.manifest), args.root)
+    if errors:
+        for error in errors:
+            print(f"[error] {error}", file=sys.stderr)
+        return 1
+    print("manifest OK")
+    return 0
+
+
+def _cmd_hub_whoami(_args: argparse.Namespace) -> int:
+    hub = HubClient()
+    info = hub.whoami()
+    print(json.dumps({"name": info.get("name"), "type": info.get("type")}, ensure_ascii=False))
+    return 0
+
+
+def _cmd_hub_upload(args: argparse.Namespace) -> int:
+    hub = HubClient()
+    if args.create_repo:
+        hub.ensure_repo(args.repo, repo_type=args.repo_type, private=args.private)
+    hub.upload(
+        args.repo,
+        args.file,
+        path_in_repo=args.path_in_repo,
+        repo_type=args.repo_type,
+        commit_message=args.message,
+    )
+    print(f"subido {args.file} -> {args.repo}/{args.path_in_repo or Path(args.file).name}")
+    return 0
+
+
+def _cmd_hub_download(args: argparse.Namespace) -> int:
+    hub = HubClient()
+    path = hub.download(
+        args.repo,
+        args.filename,
+        revision=args.revision,
+        repo_type=args.repo_type,
+        local_dir=args.out,
+    )
+    print(path)
+    return 0
+
+
+def _cmd_train(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    if not args.smoke:
+        print(
+            "El entrenamiento real de esta tarea aún no está implementado. "
+            "Usa --smoke para validar la plomería. Ver #60, #61 y #62.",
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.manifest:
+        records = read_manifest(args.manifest)
+    else:
+        records = [make_record("smoke-000", status="done", rows=8, path="smoke.jsonl")]
+
+    metrics = train_from_manifest(records, config)
+    print(json.dumps(metrics, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    path = build_smoke_model(args.out)
+    print(f"ONNX de smoke en {path}")
+    return 0
+
+
+def _cmd_provenance(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    metrics: dict[str, Any] = {}
+    if args.metrics:
+        metrics = json.loads(args.metrics)
+    run = build_run(
+        config,
+        metrics=metrics,
+        dataset_revision=args.dataset_revision,
+        notes=args.notes,
+    )
+    path = write_run(args.out, run)
+    print(path)
+    return 0
+
+
+def _cmd_catalog_validate(args: argparse.Namespace) -> int:
+    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    validate_catalog(data)
+    print("catálogo OK")
+    return 0
+
+
+def _cmd_smoke(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    cases = generate(out / "corpus", count=8, seed=7)
+    records = build_from_corpus(out / "corpus", out / "shards", shard_size=4, task="smoke")
+    manifest = out / "shards" / "manifest.jsonl"
+
+    # Marcamos el primer shard como hecho para ejercitar la reanudación.
+    records = [
+        {**record, "status": "done"} if index == 0 else record
+        for index, record in enumerate(records)
+    ]
+    write_manifest(manifest, records)
+    remaining = pending(records)
+
+    metrics = train_from_manifest(records, {"task": "smoke", "epochs": 1})
+    metrics["cer_identity"] = char_error_rate(str(cases[0]["text"]), str(cases[0]["text"]))
+
+    model = build_smoke_model(out / "models" / "smoke.onnx")
+    run = build_run(
+        {"task": "smoke", "seed": 7, "shard_size": 4},
+        metrics=metrics,
+        notes="pipeline local de #59; no es un modelo clínico",
+    )
+    run_path = write_run(out / "run.json", run)
+
+    print(
+        json.dumps(
+            {
+                "out": str(out),
+                "corpus": len(cases),
+                "shards": summarize(records),
+                "pending": remaining,
+                "metrics": metrics,
+                "model": str(model),
+                "run": str(run_path),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="mednexo-ml",
+        description="Entrenamiento y evaluación de modelos propios de MedNexo.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    version = sub.add_parser("version", help="Muestra la versión")
+    version.set_defaults(func=_cmd_version)
+
+    corpus = sub.add_parser("corpus", help="Corpus sintético")
+    corpus_sub = corpus.add_subparsers(dest="corpus_command", required=True)
+    gen = corpus_sub.add_parser("generate", help="Genera reportes sintéticos")
+    gen.add_argument("--out", type=Path, required=True)
+    gen.add_argument("--count", type=int, default=40)
+    gen.add_argument("--seed", type=int, default=7)
+    gen.set_defaults(func=_cmd_corpus_generate)
+
+    shard = sub.add_parser("shard", help="Shards y manifiestos")
+    shard_sub = shard.add_subparsers(dest="shard_command", required=True)
+    build = shard_sub.add_parser("build", help="Agrupa un corpus en shards")
+    build.add_argument("--corpus", type=Path, required=True)
+    build.add_argument("--out", type=Path, required=True)
+    build.add_argument("--shard-size", type=int, default=100)
+    build.add_argument("--task", default="generic")
+    build.set_defaults(func=_cmd_shard_build)
+    status = shard_sub.add_parser("status", help="Resume un manifiesto")
+    status.add_argument("--manifest", type=Path, required=True)
+    status.set_defaults(func=_cmd_shard_status)
+    check = shard_sub.add_parser("verify", help="Verifica sha256 de los shards done")
+    check.add_argument("--manifest", type=Path, required=True)
+    check.add_argument("--root", type=Path, required=True)
+    check.set_defaults(func=_cmd_shard_verify)
+
+    hub = sub.add_parser("hub", help="Hugging Face Hub")
+    hub_sub = hub.add_subparsers(dest="hub_command", required=True)
+    whoami = hub_sub.add_parser("whoami", help="Comprueba el token de HF")
+    whoami.set_defaults(func=_cmd_hub_whoami)
+    upload = hub_sub.add_parser("upload", help="Sube un archivo")
+    upload.add_argument("--repo", required=True)
+    upload.add_argument("--file", type=Path, required=True)
+    upload.add_argument("--path-in-repo", default=None)
+    upload.add_argument("--repo-type", default="dataset", choices=["dataset", "model"])
+    upload.add_argument("--create-repo", action="store_true")
+    upload.add_argument("--private", action=argparse.BooleanOptionalAction, default=True)
+    upload.add_argument("--message", default=None)
+    upload.set_defaults(func=_cmd_hub_upload)
+    download = hub_sub.add_parser("download", help="Descarga un archivo")
+    download.add_argument("--repo", required=True)
+    download.add_argument("--filename", required=True)
+    download.add_argument("--revision", default="main")
+    download.add_argument("--repo-type", default="dataset", choices=["dataset", "model"])
+    download.add_argument("--out", type=Path, default=None)
+    download.set_defaults(func=_cmd_hub_download)
+
+    train = sub.add_parser("train", help="Entrena (o valida con --smoke)")
+    train.add_argument("--task", required=True, choices=["fieldmap", "ocr", "asr"])
+    train.add_argument("--config", type=Path, required=True)
+    train.add_argument("--manifest", type=Path, default=None)
+    train.add_argument("--smoke", action="store_true")
+    train.set_defaults(func=_cmd_train)
+
+    export = sub.add_parser("export", help="Exporta ONNX")
+    export.add_argument("--out", type=Path, required=True)
+    export.set_defaults(func=_cmd_export)
+
+    provenance = sub.add_parser("provenance", help="Escribe run.json")
+    provenance.add_argument("--config", type=Path, required=True)
+    provenance.add_argument("--out", type=Path, required=True)
+    provenance.add_argument("--metrics", default=None, help="JSON de métricas")
+    provenance.add_argument("--dataset-revision", default=None)
+    provenance.add_argument("--notes", default=None)
+    provenance.set_defaults(func=_cmd_provenance)
+
+    catalog = sub.add_parser("catalog", help="Catálogo de modelos")
+    catalog_sub = catalog.add_subparsers(dest="catalog_command", required=True)
+    catalog_check = catalog_sub.add_parser("validate", help="Valida un catálogo")
+    catalog_check.add_argument("--file", type=Path, required=True)
+    catalog_check.set_defaults(func=_cmd_catalog_validate)
+
+    smoke = sub.add_parser("smoke", help="Pipeline local completo con datos sintéticos")
+    smoke.add_argument("--out", type=Path, required=True)
+    smoke.set_defaults(func=_cmd_smoke)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (ConfigError, ManifestError, CatalogError, HubError, ValueError, ImportError) as exc:
+        print(f"[error] {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

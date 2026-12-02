@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Backlog del producto
+    url: https://github.com/Gardic-Coder/Proyecto-Clinico/issues
+    about: Issues del MVP y del flujo B (#59–#64)
+  - name: Tablero del MVP
+    url: https://github.com/users/Gardic-Coder/projects/1
+    about: Estado por ola y avance visible

@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mednexo-ml"
+version = "0.1.0"
+description = "Entrenamiento, destilación y evaluación de modelos propios de MedNexo."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Gardic-Coder" }]
+keywords = ["ocr", "asr", "clinical", "distillation", "onnx"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "huggingface_hub>=0.26,<1",
+  "jsonschema>=4.22",
+  "numpy>=1.26",
+  "pillow>=10.3",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Dependencias pesadas: solo se instalan en Colab o en una máquina con GPU.
+train = [
+  "datasets>=2.20",
+  "onnx>=1.16",
+  "onnxruntime>=1.19",
+  "soundfile>=0.12",
+  "torch>=2.3",
+  "transformers>=4.42",
+]
+# CI y desarrollo local: sin torch, sin GPU, sin red.
+dev = [
+  "onnx>=1.16",
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+mednexo-ml = "mednexo_ml.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Gardic-Coder/mednexo-ml"
+Issues = "https://github.com/Gardic-Coder/Proyecto-Clinico/issues/59"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mednexo_ml"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "configs", "docs", "tests", "README.md", "CONTRIBUTING.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: pruebas que pueden tardar más de un minuto",
+  "network: pruebas que requieren red (no se ejecutan en CI)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PTH"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.coverage.run]
+source = ["mednexo_ml"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

@@ -1,0 +1,47 @@
+name: Tarea ML
+description: Trabajo interno de datos, entrenamiento, evaluación o infraestructura
+title: "<tipo>(<scope>): "
+labels: ["type/feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        El backlog del producto vive en Proyecto-Clinico (#59–#64).
+        Usa esta plantilla solo para tareas internas de este repo.
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué se quiere lograr y cómo se mide.
+    validations:
+      required: true
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance
+      description: Qué entra y qué no.
+    validations:
+      required: true
+  - type: dropdown
+    id: carril
+    attributes:
+      label: Carril
+      options:
+        - lane/data
+        - lane/fieldmap
+        - lane/ocr
+        - lane/asr
+        - lane/infra
+        - lane/eval
+        - lane/docs
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: El trabajo usa solo datos sintéticos o públicos con licencia.
+          required: true
+        - label: No se subirán artefactos al repo de código.
+          required: true

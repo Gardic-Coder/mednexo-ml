@@ -1,0 +1,40 @@
+name: Bug
+description: Algo del pipeline ML no funciona como se espera
+title: "fix(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No incluyas datos de pacientes, tokens ni rutas privadas.
+        Si el fallo afecta al producto, abre el issue en Proyecto-Clinico.
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: Comportamiento observado y esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Cómo reproducir
+      description: Comandos exactos, config y semilla.
+      placeholder: |
+        mednexo-ml smoke --out /tmp/repro
+    validations:
+      required: true
+  - type: textarea
+    id: entorno
+    attributes:
+      label: Entorno
+      description: Python, SO, GPU/CPU, commit.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: No incluí PHI real ni tokens.
+          required: true

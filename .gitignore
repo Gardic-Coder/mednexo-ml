@@ -1,0 +1,51 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Datos, pesos y artefactos (nunca al repo)
+data/
+datasets/
+runs/
+models/
+artifacts/
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+*.pkl
+*.npz
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
+Thumbs.db

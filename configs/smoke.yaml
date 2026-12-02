@@ -1,0 +1,6 @@
+task: smoke
+seed: 7
+shard_size: 4
+epochs: 1
+batch_size: 2
+notes: "Pipeline local de validación; no entrena un modelo clínico."

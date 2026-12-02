@@ -1,0 +1,16 @@
+task: fieldmap
+seed: 7
+shard_size: 500
+epochs: 3
+batch_size: 16
+learning_rate: 3.0e-4
+checkpoint_every: 100
+output_dir: runs/fieldmap
+dataset:
+  source: synthetic
+  templates: 3
+  noise: true
+model:
+  family: token-classification
+  max_length: 512
+  int8: true
