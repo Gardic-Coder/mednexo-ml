@@ -141,6 +141,10 @@ Detalles y límites en [`docs/colab-free.md`](docs/colab-free.md).
 - **Dataset clínico por plantilla:** `synth/` genera notas sintéticas con spans
   exactos, ruido OCR/ASR y splits sin fuga. Contrato en
   [`docs/synth-dataset.md`](docs/synth-dataset.md).
+- **Ejemplos para el extractor:** `fieldmap data` convierte esos shards en
+  ejemplos `(texto, descripción de campo, span)` con negativos y descripciones
+  aumentadas. Contrato en
+  [`docs/fieldmap-dataset.md`](docs/fieldmap-dataset.md).
 - **Datos públicos:** solo si la licencia lo permite y queda registrado en la
   model card.
 - **Audio:** nunca audio real de pacientes. Para validar el pipeline se usa TTS
