@@ -1,0 +1,6 @@
+{"id": "f-001", "fields": {"paciente": {"value": "Ana Pérez", "span": [10, 19]}, "motivo": {"value": "cefalea", "span": [29, 36]}}, "latency_ms": 210.0}
+{"id": "f-002", "fields": {"paciente": {"value": "Luis Rojas", "span": [10, 20]}, "motivo": {"value": "dolor de cabeza", "span": [0, 15]}, "plan": {"value": "omeprazol 20 mg al día", "span": [76, 98]}}, "latency_ms": 210.0}
+{"id": "f-003", "fields": {"paciente": {"value": "María González", "span": [10, 24]}, "motivo": {"value": "tos seca", "span": [34, 42]}}, "latency_ms": 210.0}
+{"id": "f-004", "fields": {"paciente": {"value": "Pedro Silva", "span": [10, 21]}, "motivo": {"value": "disnea", "span": [31, 37]}, "presion": {"value": "130/85", "span": [57, 63]}, "plan": {"value": "control en 7 días", "span": [76, 93]}}, "latency_ms": 210.0}
+{"id": "f-005", "fields": {"paciente": {"value": "Camila Torres", "span": [10, 23]}, "motivo": {"value": "fiebre", "span": [33, 39]}, "evolucion": {"value": "afebril", "span": [52, 59]}}, "latency_ms": 210.0}
+{"id": "f-006", "fields": {"paciente": {"value": "Jorge Méndez", "span": [10, 22]}, "motivo": {"value": "migraña", "span": [32, 39]}, "plan": {"value": "ibuprofeno 400 mg cada 8 horas", "span": [64, 94]}, "observaciones": {"value": "ninguna", "span": [0, 7]}}, "latency_ms": 210.0}
