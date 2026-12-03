@@ -90,6 +90,30 @@ def _cmd_fieldmap_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_fieldmap_spike(args: argparse.Namespace) -> int:
+    from mednexo_ml.fieldmap.spike import SpikeConfig, run_spike
+
+    candidates = tuple(item.strip() for item in args.candidates.split(",") if item.strip())
+    report = run_spike(
+        args.shards,
+        args.out,
+        SpikeConfig(
+            encoder=args.encoder,
+            epochs=args.epochs,
+            batch_docs=args.batch_docs,
+            batch_qa=args.batch_qa,
+            max_length=args.max_length,
+            max_width=args.max_width,
+            seed=args.seed,
+            limit_train=args.limit_train,
+            limit_valid=args.limit_valid,
+            candidates=candidates,
+        ),
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _cmd_shard_build(args: argparse.Namespace) -> int:
     records = build_from_corpus(
         args.corpus,
@@ -330,6 +354,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Varía la descripción de cada campo (solo debería usarse en train)",
     )
     fieldmap_data.set_defaults(func=_cmd_fieldmap_data)
+
+    fieldmap_spike = fieldmap_sub.add_parser(
+        "spike", help="Compara arquitecturas candidatas (requiere torch)"
+    )
+    fieldmap_spike.add_argument("--shards", type=Path, required=True)
+    fieldmap_spike.add_argument("--out", type=Path, required=True)
+    fieldmap_spike.add_argument("--encoder", default="PlanTL-GOB-ES/bsc-bio-ehr-es")
+    fieldmap_spike.add_argument("--candidates", default="biencoder,qa")
+    fieldmap_spike.add_argument("--epochs", type=int, default=2)
+    fieldmap_spike.add_argument("--limit-train", type=int, default=None)
+    fieldmap_spike.add_argument("--limit-valid", type=int, default=None)
+    fieldmap_spike.add_argument("--max-length", type=int, default=320)
+    fieldmap_spike.add_argument("--max-width", type=int, default=10)
+    fieldmap_spike.add_argument("--batch-docs", type=int, default=8)
+    fieldmap_spike.add_argument("--batch-qa", type=int, default=16)
+    fieldmap_spike.add_argument("--seed", type=int, default=67)
+    fieldmap_spike.set_defaults(func=_cmd_fieldmap_spike)
 
     shard = sub.add_parser("shard", help="Shards y manifiestos")
     shard_sub = shard.add_subparsers(dest="shard_command", required=True)
