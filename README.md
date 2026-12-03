@@ -204,13 +204,16 @@ Contrato completo: [`docs/catalog-contract.md`](docs/catalog-contract.md).
 | Extracción de campos | #60 | pendiente |
 | OCR | #61 | pendiente |
 | ASR | #62 | pendiente |
-| Evaluación y model cards | #63 | pendiente |
+| Evaluación y model cards | #63 | hecho |
 | ADR del catálogo | #64 | pendiente |
 
 Gate **GB0**: integrar un modelo público de punta a punta (HF → servidor → app)
 antes de entrenar nada propio.
 Gate **GB1** por modelo: superar el baseline público, cumplir tamaño/latencia,
 licencia limpia y model card.
+
+El arnés de evaluación, el formato de los sets golden y los umbrales del gate
+están en [`docs/eval.md`](docs/eval.md).
 
 ---
 

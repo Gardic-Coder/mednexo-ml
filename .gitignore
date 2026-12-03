@@ -24,6 +24,7 @@ datasets/
 runs/
 models/
 artifacts/
+reports/
 *.onnx
 *.onnx.data
 *.pt

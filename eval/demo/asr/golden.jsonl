@@ -1,0 +1,4 @@
+{"id": "a-001", "slice": "clean", "text": "Paciente con cefalea intensa desde hace tres días, sin fiebre."}
+{"id": "a-002", "slice": "clean", "text": "Iniciar losartán cincuenta miligramos cada doce horas."}
+{"id": "a-003", "slice": "noisy", "text": "Refiere dolor abdominal y disnea de esfuerzo."}
+{"id": "a-004", "slice": "noisy", "text": "Control con hemoglobina y creatinina en siete días."}

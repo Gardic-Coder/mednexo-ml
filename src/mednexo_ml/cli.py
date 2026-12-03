@@ -11,6 +11,7 @@ from mednexo_ml.catalog import CatalogError, validate_catalog
 from mednexo_ml.config import ConfigError, load_config
 from mednexo_ml.corpus import generate
 from mednexo_ml.eval.metrics import char_error_rate
+from mednexo_ml.eval.suite import evaluate_suite
 from mednexo_ml.export.onnx import build_smoke_model
 from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
@@ -155,6 +156,32 @@ def _cmd_catalog_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_eval_suite(args: argparse.Namespace) -> int:
+    report = evaluate_suite(args.suite, args.out)
+
+    summary: dict[str, Any] = {"suite": report["suite"], "out": str(args.out), "tasks": {}}
+    failed = 0
+    for task, block in report["tasks"].items():
+        summary["tasks"][task] = {}
+        for name, candidate in block["candidates"].items():
+            if candidate["baseline"]:
+                summary["tasks"][task][name] = "base"
+                continue
+            if not candidate.get("gate_enabled", True):
+                summary["tasks"][task][name] = "ref"
+                continue
+            passed = candidate["gate"]["passed"]
+            summary["tasks"][task][name] = "pasa" if passed else "falla"
+            if not passed:
+                failed += 1
+
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if args.fail_on_gate and failed:
+        print(f"[error] {failed} candidato(s) no superan el gate", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _cmd_smoke(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -279,6 +306,18 @@ def build_parser() -> argparse.ArgumentParser:
     catalog_check = catalog_sub.add_parser("validate", help="Valida un catálogo")
     catalog_check.add_argument("--file", type=Path, required=True)
     catalog_check.set_defaults(func=_cmd_catalog_validate)
+
+    evaluate = sub.add_parser("eval", help="Evaluación por tarea")
+    eval_sub = evaluate.add_subparsers(dest="eval_command", required=True)
+    eval_suite = eval_sub.add_parser("suite", help="Evalúa una suite golden vs candidatos")
+    eval_suite.add_argument("--suite", type=Path, required=True)
+    eval_suite.add_argument("--out", type=Path, required=True)
+    eval_suite.add_argument(
+        "--fail-on-gate",
+        action="store_true",
+        help="Sale con error si algún candidato no supera el gate",
+    )
+    eval_suite.set_defaults(func=_cmd_eval_suite)
 
     smoke = sub.add_parser("smoke", help="Pipeline local completo con datos sintéticos")
     smoke.add_argument("--out", type=Path, required=True)
