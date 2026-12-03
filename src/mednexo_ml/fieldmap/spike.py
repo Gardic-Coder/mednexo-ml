@@ -607,7 +607,7 @@ def run_spike(
             valid_docs,
             predict_biencoder,
             max_length=cfg.max_length,
-            thresholds=(0.5, 0.7, 0.8, 0.9, 0.95),
+            thresholds=(0.2, 0.3, 0.4, 0.5, 0.7, 0.9),
         )
         predictions, latencies = predict_biencoder(
             model, bundle, valid_docs, max_length=cfg.max_length, threshold=threshold
