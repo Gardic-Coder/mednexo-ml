@@ -113,6 +113,20 @@ Además, la telemetría está activada por defecto y se desactiva con
 Colab free sirve para probar el framework, no para producir 20.000 documentos
 sin coste.
 
+### Verificación local (2026-12-02)
+
+En un venv de Python 3.12, CPU, sin GPU ni claves:
+
+```text
+pip install data-designer        → 1.1.0
+import data_designer             → OK
+DataDesigner()                   → OK, con aviso de API keys ausentes
+                                   y la tabla nvidia / openai / openrouter
+```
+
+Conclusión: instalar e inicializar no requiere GPU ni clave; **generar sí
+requiere un proveedor**.
+
 ### Lo que no aporta
 
 No hay un primitivo documentado de **proyección de spans** sobre el texto
