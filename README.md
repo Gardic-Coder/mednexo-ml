@@ -138,6 +138,9 @@ Detalles y límites en [`docs/colab-free.md`](docs/colab-free.md).
 
 - **Corpus sintético:** `corpus/` genera documentos deterministas con texto y
   spans de PHI ficticia. Misma semilla ⇒ mismo corpus.
+- **Dataset clínico por plantilla:** `synth/` genera notas sintéticas con spans
+  exactos, ruido OCR/ASR y splits sin fuga. Contrato en
+  [`docs/synth-dataset.md`](docs/synth-dataset.md).
 - **Datos públicos:** solo si la licencia lo permite y queda registrado en la
   model card.
 - **Audio:** nunca audio real de pacientes. Para validar el pipeline se usa TTS
@@ -205,6 +208,7 @@ Contrato completo: [`docs/catalog-contract.md`](docs/catalog-contract.md).
 | OCR | #61 | pendiente |
 | ASR | #62 | pendiente |
 | Evaluación y model cards | #63 | hecho |
+| Dataset clínico sintético | #67 | hecho |
 | ADR del catálogo | #64 | pendiente |
 
 Gate **GB0**: integrar un modelo público de punta a punta (HF → servidor → app)

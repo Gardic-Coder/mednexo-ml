@@ -1,0 +1,179 @@
+{
+  "template_id": "referencia",
+  "name": "Referencia a otro centro",
+  "description": "Resumen clínico para referir a un paciente a otro centro.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "direccion",
+          "label": "Dirección",
+          "description": "Dirección sintética de residencia",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "patient_address",
+          "pii": true
+        },
+        {
+          "field_id": "fecha",
+          "label": "Fecha",
+          "description": "Fecha de la referencia",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico referente",
+          "description": "Médico que realiza la referencia",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        }
+      ]
+    },
+    {
+      "section_id": "origen",
+      "title": "Centro de origen",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "institucion",
+          "label": "Institución",
+          "description": "Centro de salud de origen",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "institution"
+        },
+        {
+          "field_id": "motivo",
+          "label": "Motivo",
+          "description": "Motivo de la referencia",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "reason"
+        }
+      ]
+    },
+    {
+      "section_id": "resumen",
+      "title": "Resumen clínico",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "resumen",
+          "label": "Resumen",
+          "description": "Resumen de la historia clínica",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "summary"
+        },
+        {
+          "field_id": "diagnostico",
+          "label": "Diagnóstico",
+          "description": "Diagnóstico principal",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "diagnosis"
+        }
+      ]
+    },
+    {
+      "section_id": "tratamiento",
+      "title": "Tratamiento actual",
+      "style": "bullets",
+      "fields": [
+        {
+          "field_id": "medicamento",
+          "label": "Medicamento",
+          "description": "Medicamento en uso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "medication",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "dosis",
+          "label": "Dosis",
+          "description": "Dosis del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "dose",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "via",
+          "label": "Vía",
+          "description": "Vía de administración",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "route",
+          "group": "medicacion",
+          "enum": ["oral", "intravenosa", "intramuscular", "subcutánea", "inhalatoria", "tópica"]
+        },
+        {
+          "field_id": "frecuencia",
+          "label": "Frecuencia",
+          "description": "Frecuencia de administración",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "frequency",
+          "group": "medicacion"
+        }
+      ]
+    },
+    {
+      "section_id": "destino",
+      "title": "Solicitud al centro receptor",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "recomendaciones",
+          "label": "Solicitud",
+          "description": "Evaluación o tratamiento solicitado",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "recommendation"
+        }
+      ]
+    }
+  ]
+}

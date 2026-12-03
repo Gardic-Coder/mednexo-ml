@@ -25,6 +25,7 @@ from mednexo_ml.shards import (
     write_manifest,
 )
 from mednexo_ml.shards.build import build_from_corpus
+from mednexo_ml.synth.pipeline import BuildConfig, build_dataset
 from mednexo_ml.train.dummy import train_from_manifest
 
 
@@ -36,6 +37,24 @@ def _cmd_version(_args: argparse.Namespace) -> int:
 def _cmd_corpus_generate(args: argparse.Namespace) -> int:
     cases = generate(args.out, count=args.count, seed=args.seed)
     print(json.dumps({"generated": len(cases), "out": str(args.out)}, ensure_ascii=False))
+    return 0
+
+
+def _cmd_synth_build(args: argparse.Namespace) -> int:
+    result = build_dataset(
+        BuildConfig(
+            out=args.out,
+            count=args.count,
+            seed=args.seed,
+            shard_size=args.shard_size,
+            valid_fraction=args.valid_fraction,
+            test_fraction=args.test_fraction,
+            templates_dir=args.templates,
+            resume=args.resume,
+        )
+    )
+    payload = {key: value for key, value in result.items() if key != "stats"}
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -244,6 +263,23 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--count", type=int, default=40)
     gen.add_argument("--seed", type=int, default=7)
     gen.set_defaults(func=_cmd_corpus_generate)
+
+    synth = sub.add_parser("synth", help="Dataset clínico sintético con spans")
+    synth_sub = synth.add_subparsers(dest="synth_command", required=True)
+    synth_build = synth_sub.add_parser("build", help="Genera el dataset sintético por shards")
+    synth_build.add_argument("--out", type=Path, required=True)
+    synth_build.add_argument("--count", type=int, default=2000)
+    synth_build.add_argument("--seed", type=int, default=67)
+    synth_build.add_argument("--shard-size", type=int, default=250)
+    synth_build.add_argument("--valid-fraction", type=float, default=0.15)
+    synth_build.add_argument("--test-fraction", type=float, default=0.15)
+    synth_build.add_argument("--templates", type=Path, default=None)
+    synth_build.add_argument(
+        "--resume",
+        action="store_true",
+        help="Reutiliza shards ya verificados sin regenerarlos",
+    )
+    synth_build.set_defaults(func=_cmd_synth_build)
 
     shard = sub.add_parser("shard", help="Shards y manifiestos")
     shard_sub = shard.add_subparsers(dest="shard_command", required=True)

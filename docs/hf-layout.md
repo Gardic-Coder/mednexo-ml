@@ -31,6 +31,27 @@ mednexo-data/
 └── README.md
 ```
 
+### Dataset clínico sintético (#67)
+
+Se publica bajo `synth-v0/` dentro del repo de datos:
+
+```text
+mednexo-data/
+└── synth-v0/
+    ├── build.json              # semilla, recuento, hash de plantillas
+    ├── manifest.jsonl          # estado por shard
+    ├── qa.json                 # informe de spans, PII, fugas y duplicados
+    ├── templates.jsonl         # catálogo de plantillas
+    ├── dataset_card.md
+    ├── SHA256SUMS
+    └── shards/
+        ├── train-00000.jsonl
+        ├── valid-00000.jsonl
+        └── test-00000.jsonl
+```
+
+`SHA256SUMS` va al final para cubrir el resto de archivos.
+
 ### Modelo
 
 ```text
