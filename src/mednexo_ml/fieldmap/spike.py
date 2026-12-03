@@ -46,6 +46,7 @@ class SpikeConfig:
     lr_head: float = 1e-3
     max_length: int = 320
     max_width: int = 10
+    positive_weight: float = 200.0
     seed: int = 67
     limit_train: int | None = None
     limit_valid: int | None = None
@@ -208,7 +209,9 @@ def train_biencoder(
                 )
                 scores = model.span_scores(text_hidden, pooled, text_mask)
                 loss = torch.nn.functional.binary_cross_entropy_with_logits(
-                    scores.float()[valid], targets[valid]
+                    scores.float()[valid],
+                    targets[valid],
+                    pos_weight=torch.tensor(cfg.positive_weight, device=device),
                 )
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
