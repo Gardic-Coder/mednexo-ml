@@ -1,0 +1,149 @@
+{
+  "template_id": "receta",
+  "name": "Receta médica",
+  "description": "Prescripción de un medicamento con dosis y duración.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "fecha",
+          "label": "Fecha",
+          "description": "Fecha de la prescripción",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico",
+          "description": "Médico que prescribe",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        }
+      ]
+    },
+    {
+      "section_id": "prescripcion",
+      "title": "Prescripción",
+      "style": "bullets",
+      "fields": [
+        {
+          "field_id": "medicamento",
+          "label": "Medicamento",
+          "description": "Medicamento prescrito",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "medication",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "presentacion",
+          "label": "Presentación",
+          "description": "Forma farmacéutica del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "presentation",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "dosis",
+          "label": "Dosis",
+          "description": "Dosis del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "dose",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "via",
+          "label": "Vía",
+          "description": "Vía de administración",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "route",
+          "group": "medicacion",
+          "enum": ["oral", "intravenosa", "intramuscular", "subcutánea", "inhalatoria", "tópica"]
+        },
+        {
+          "field_id": "frecuencia",
+          "label": "Frecuencia",
+          "description": "Frecuencia de administración",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "frequency",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "duracion",
+          "label": "Duración",
+          "description": "Duración del tratamiento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "duration",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "cantidad",
+          "label": "Cantidad",
+          "description": "Cantidad de unidades o envases dispensados",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "quantity",
+          "group": "medicacion"
+        }
+      ]
+    },
+    {
+      "section_id": "indicaciones",
+      "title": "Indicaciones",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "indicaciones",
+          "label": "Indicaciones",
+          "description": "Indicaciones adicionales al paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "indication"
+        }
+      ]
+    }
+  ]
+}

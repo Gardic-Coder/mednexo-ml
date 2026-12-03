@@ -1,0 +1,172 @@
+{
+  "template_id": "nota-egreso",
+  "name": "Nota de egreso",
+  "description": "Resumen de hospitalización y plan al alta.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "fecha_ingreso",
+          "label": "Fecha de ingreso",
+          "description": "Fecha de ingreso hospitalario",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "admission_date"
+        },
+        {
+          "field_id": "fecha_egreso",
+          "label": "Fecha de egreso",
+          "description": "Fecha de alta hospitalaria",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "discharge_date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico",
+          "description": "Médico responsable del alta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        }
+      ]
+    },
+    {
+      "section_id": "resumen",
+      "title": "Resumen de hospitalización",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "resumen",
+          "label": "Resumen",
+          "description": "Resumen del motivo de ingreso y evolución",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "summary"
+        },
+        {
+          "field_id": "diagnostico",
+          "label": "Diagnóstico de egreso",
+          "description": "Diagnóstico principal al alta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "diagnosis"
+        }
+      ]
+    },
+    {
+      "section_id": "tratamiento",
+      "title": "Tratamiento al alta",
+      "style": "bullets",
+      "fields": [
+        {
+          "field_id": "medicamento",
+          "label": "Medicamento",
+          "description": "Medicamento indicado al alta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "medication",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "dosis",
+          "label": "Dosis",
+          "description": "Dosis del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "dose",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "via",
+          "label": "Vía",
+          "description": "Vía de administración",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "route",
+          "group": "medicacion",
+          "enum": ["oral", "intravenosa", "intramuscular", "subcutánea", "inhalatoria", "tópica"]
+        },
+        {
+          "field_id": "frecuencia",
+          "label": "Frecuencia",
+          "description": "Frecuencia de administración",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "frequency",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "duracion",
+          "label": "Duración",
+          "description": "Duración del tratamiento al alta",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "duration",
+          "group": "medicacion"
+        }
+      ]
+    },
+    {
+      "section_id": "seguimiento",
+      "title": "Seguimiento",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "recomendaciones",
+          "label": "Recomendaciones",
+          "description": "Recomendaciones y signos de alarma",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "recommendation"
+        },
+        {
+          "field_id": "fecha_control",
+          "label": "Fecha de control",
+          "description": "Fecha de la próxima consulta de control",
+          "type": "date",
+          "cardinality": "one",
+          "required": false,
+          "role": "control_date"
+        }
+      ]
+    }
+  ]
+}

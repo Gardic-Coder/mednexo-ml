@@ -1,0 +1,255 @@
+{
+  "template_id": "soap-consulta",
+  "name": "Nota SOAP de consulta",
+  "description": "Consulta ambulatoria con subjetivo, objetivo, análisis y plan.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "edad",
+          "label": "Edad",
+          "description": "Edad del paciente en años",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_age",
+          "unit": "años"
+        },
+        {
+          "field_id": "fecha",
+          "label": "Fecha",
+          "description": "Fecha de la consulta",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico",
+          "description": "Médico responsable de la consulta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        }
+      ]
+    },
+    {
+      "section_id": "subjetivo",
+      "title": "Subjetivo",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "motivo_consulta",
+          "label": "Motivo de consulta",
+          "description": "Síntoma principal referido por el paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "chief_complaint"
+        },
+        {
+          "field_id": "sintomas",
+          "label": "Síntomas",
+          "description": "Síntomas acompañantes y tiempo de evolución",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "symptom"
+        },
+        {
+          "field_id": "antecedentes",
+          "label": "Antecedentes",
+          "description": "Antecedentes personales relevantes",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "history"
+        },
+        {
+          "field_id": "alergias",
+          "label": "Alergias",
+          "description": "Alergias medicamentosas conocidas",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "allergy"
+        }
+      ]
+    },
+    {
+      "section_id": "objetivo",
+      "title": "Objetivo",
+      "style": "table",
+      "fields": [
+        {
+          "field_id": "presion_arterial",
+          "label": "Presión arterial",
+          "description": "Presión arterial en mmHg",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_pressure"
+        },
+        {
+          "field_id": "frecuencia_cardiaca",
+          "label": "Frecuencia cardíaca",
+          "description": "Frecuencia cardíaca en latidos por minuto",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_heart_rate",
+          "unit": "lpm"
+        },
+        {
+          "field_id": "temperatura",
+          "label": "Temperatura",
+          "description": "Temperatura corporal en grados Celsius",
+          "type": "decimal",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_temperature",
+          "unit": "°C"
+        },
+        {
+          "field_id": "saturacion",
+          "label": "Saturación",
+          "description": "Saturación de oxígeno en porcentaje",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_saturation",
+          "unit": "%"
+        },
+        {
+          "field_id": "examen_fisico",
+          "label": "Examen físico",
+          "description": "Hallazgos del examen físico",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "physical_exam"
+        }
+      ]
+    },
+    {
+      "section_id": "analisis",
+      "title": "Análisis",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "diagnostico",
+          "label": "Diagnóstico",
+          "description": "Diagnóstico principal",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "diagnosis"
+        },
+        {
+          "field_id": "diagnostico_secundario",
+          "label": "Diagnóstico secundario",
+          "description": "Diagnóstico secundario si aplica",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "secondary_diagnosis"
+        }
+      ]
+    },
+    {
+      "section_id": "plan",
+      "title": "Plan",
+      "style": "bullets",
+      "fields": [
+        {
+          "field_id": "medicamento",
+          "label": "Medicamento",
+          "description": "Medicamento indicado",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "medication",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "dosis",
+          "label": "Dosis",
+          "description": "Dosis del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "dose",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "via",
+          "label": "Vía",
+          "description": "Vía de administración",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "route",
+          "group": "medicacion",
+          "enum": ["oral", "intravenosa", "intramuscular", "subcutánea", "inhalatoria", "tópica"]
+        },
+        {
+          "field_id": "frecuencia",
+          "label": "Frecuencia",
+          "description": "Frecuencia de administración",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "frequency",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "duracion",
+          "label": "Duración",
+          "description": "Duración del tratamiento",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "duration",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "indicaciones",
+          "label": "Indicaciones",
+          "description": "Indicaciones generales al paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "indication"
+        }
+      ]
+    }
+  ]
+}

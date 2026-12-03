@@ -1,0 +1,156 @@
+{
+  "template_id": "interconsulta",
+  "name": "Interconsulta",
+  "description": "Solicitud de evaluación por otra especialidad.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "fecha",
+          "label": "Fecha",
+          "description": "Fecha de la interconsulta",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico solicitante",
+          "description": "Médico que solicita la interconsulta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        },
+        {
+          "field_id": "servicio",
+          "label": "Servicio",
+          "description": "Servicio solicitante",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "service"
+        }
+      ]
+    },
+    {
+      "section_id": "solicitud",
+      "title": "Solicitud",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "motivo",
+          "label": "Motivo",
+          "description": "Motivo de la interconsulta",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "reason"
+        },
+        {
+          "field_id": "sintomas",
+          "label": "Síntomas",
+          "description": "Síntomas relevantes para la evaluación",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "symptom"
+        }
+      ]
+    },
+    {
+      "section_id": "hallazgos",
+      "title": "Hallazgos",
+      "style": "table",
+      "fields": [
+        {
+          "field_id": "examen_fisico",
+          "label": "Examen físico",
+          "description": "Hallazgos del examen físico",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "physical_exam"
+        },
+        {
+          "field_id": "presion_arterial",
+          "label": "Presión arterial",
+          "description": "Presión arterial en mmHg",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_pressure"
+        },
+        {
+          "field_id": "frecuencia_cardiaca",
+          "label": "Frecuencia cardíaca",
+          "description": "Frecuencia cardíaca en latidos por minuto",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_heart_rate",
+          "unit": "lpm"
+        }
+      ]
+    },
+    {
+      "section_id": "analisis",
+      "title": "Análisis",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "diagnostico",
+          "label": "Diagnóstico",
+          "description": "Diagnóstico presuntivo",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "diagnosis"
+        }
+      ]
+    },
+    {
+      "section_id": "recomendaciones",
+      "title": "Recomendaciones",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "recomendaciones",
+          "label": "Recomendaciones",
+          "description": "Recomendaciones solicitadas a la especialidad",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "recommendation"
+        }
+      ]
+    }
+  ]
+}

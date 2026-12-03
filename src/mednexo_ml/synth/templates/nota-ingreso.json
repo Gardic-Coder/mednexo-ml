@@ -1,0 +1,263 @@
+{
+  "template_id": "nota-ingreso",
+  "name": "Nota de ingreso hospitalario",
+  "description": "Historia clínica resumida al momento del ingreso.",
+  "version": "0.1",
+  "language": "es",
+  "sections": [
+    {
+      "section_id": "identificacion",
+      "title": "Identificación",
+      "style": "table",
+      "fixed": true,
+      "fields": [
+        {
+          "field_id": "paciente",
+          "label": "Paciente",
+          "description": "Nombre completo del paciente",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_name",
+          "pii": true
+        },
+        {
+          "field_id": "cedula",
+          "label": "Cédula",
+          "description": "Identificador sintético del paciente con dígito verificador",
+          "type": "identifier",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_id",
+          "pii": true
+        },
+        {
+          "field_id": "edad",
+          "label": "Edad",
+          "description": "Edad del paciente en años",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_age",
+          "unit": "años"
+        },
+        {
+          "field_id": "sexo",
+          "label": "Sexo",
+          "description": "Sexo registrado del paciente",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "patient_sex",
+          "enum": ["femenino", "masculino"]
+        },
+        {
+          "field_id": "telefono",
+          "label": "Teléfono",
+          "description": "Teléfono sintético de contacto",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "patient_phone",
+          "pii": true
+        },
+        {
+          "field_id": "fecha_ingreso",
+          "label": "Fecha de ingreso",
+          "description": "Fecha de ingreso hospitalario",
+          "type": "date",
+          "cardinality": "one",
+          "required": true,
+          "role": "admission_date"
+        },
+        {
+          "field_id": "medico",
+          "label": "Médico",
+          "description": "Médico que realiza el ingreso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "clinician"
+        }
+      ]
+    },
+    {
+      "section_id": "motivo",
+      "title": "Motivo de ingreso",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "motivo_ingreso",
+          "label": "Motivo",
+          "description": "Motivo principal del ingreso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "reason"
+        },
+        {
+          "field_id": "enfermedad_actual",
+          "label": "Enfermedad actual",
+          "description": "Descripción de la enfermedad actual",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "symptom"
+        }
+      ]
+    },
+    {
+      "section_id": "antecedentes",
+      "title": "Antecedentes",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "antecedentes",
+          "label": "Antecedentes personales",
+          "description": "Antecedentes médicos relevantes",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "history"
+        },
+        {
+          "field_id": "alergias",
+          "label": "Alergias",
+          "description": "Alergias medicamentosas conocidas",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "allergy"
+        }
+      ]
+    },
+    {
+      "section_id": "examen",
+      "title": "Examen físico",
+      "style": "table",
+      "fields": [
+        {
+          "field_id": "examen_fisico",
+          "label": "Hallazgos",
+          "description": "Hallazgos del examen físico de ingreso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "physical_exam"
+        },
+        {
+          "field_id": "presion_arterial",
+          "label": "Presión arterial",
+          "description": "Presión arterial en mmHg",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_pressure"
+        },
+        {
+          "field_id": "frecuencia_cardiaca",
+          "label": "Frecuencia cardíaca",
+          "description": "Frecuencia cardíaca en latidos por minuto",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_heart_rate",
+          "unit": "lpm"
+        },
+        {
+          "field_id": "temperatura",
+          "label": "Temperatura",
+          "description": "Temperatura corporal en grados Celsius",
+          "type": "decimal",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_temperature",
+          "unit": "°C"
+        },
+        {
+          "field_id": "saturacion",
+          "label": "Saturación",
+          "description": "Saturación de oxígeno en porcentaje",
+          "type": "integer",
+          "cardinality": "one",
+          "required": true,
+          "role": "vital_saturation",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "section_id": "diagnostico",
+      "title": "Diagnóstico de ingreso",
+      "style": "narrative",
+      "fields": [
+        {
+          "field_id": "diagnostico",
+          "label": "Diagnóstico",
+          "description": "Diagnóstico principal al ingreso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "diagnosis"
+        }
+      ]
+    },
+    {
+      "section_id": "plan",
+      "title": "Plan inicial",
+      "style": "bullets",
+      "fields": [
+        {
+          "field_id": "medicamento",
+          "label": "Medicamento",
+          "description": "Medicamento indicado al ingreso",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "medication",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "dosis",
+          "label": "Dosis",
+          "description": "Dosis del medicamento",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "dose",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "via",
+          "label": "Vía",
+          "description": "Vía de administración",
+          "type": "enum",
+          "cardinality": "one",
+          "required": true,
+          "role": "route",
+          "group": "medicacion",
+          "enum": ["oral", "intravenosa", "intramuscular", "subcutánea", "inhalatoria", "tópica"]
+        },
+        {
+          "field_id": "frecuencia",
+          "label": "Frecuencia",
+          "description": "Frecuencia de administración",
+          "type": "text",
+          "cardinality": "one",
+          "required": true,
+          "role": "frequency",
+          "group": "medicacion"
+        },
+        {
+          "field_id": "indicaciones",
+          "label": "Indicaciones",
+          "description": "Indicaciones del plan inicial",
+          "type": "text",
+          "cardinality": "one",
+          "required": false,
+          "role": "indication"
+        }
+      ]
+    }
+  ]
+}
