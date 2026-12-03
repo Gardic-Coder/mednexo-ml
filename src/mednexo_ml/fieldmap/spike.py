@@ -650,7 +650,7 @@ def run_spike(
             valid_docs,
             predict_qa,
             max_length=cfg.max_length,
-            thresholds=(0.05, 0.1, 0.2),
+            thresholds=(1e-6, 1e-5, 1e-4, 1e-3),
         )
         predictions, latencies = predict_qa(
             model, bundle, valid_docs, max_length=cfg.max_length, threshold=threshold
