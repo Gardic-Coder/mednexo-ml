@@ -13,6 +13,12 @@ from mednexo_ml.corpus import generate
 from mednexo_ml.eval.metrics import char_error_rate
 from mednexo_ml.eval.suite import evaluate_suite
 from mednexo_ml.export.onnx import build_smoke_model
+from mednexo_ml.fieldmap.data import (
+    dataset_stats,
+    examples_from,
+    load_documents,
+    write_examples,
+)
 from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
 from mednexo_ml.shards import (
@@ -55,6 +61,32 @@ def _cmd_synth_build(args: argparse.Namespace) -> int:
     )
     payload = {key: value for key, value in result.items() if key != "stats"}
     print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_fieldmap_data(args: argparse.Namespace) -> int:
+    splits = tuple(item.strip() for item in args.splits.split(",") if item.strip())
+    documents = load_documents(
+        args.shards,
+        splits=splits,
+        augment=args.augment,
+        seed=args.seed,
+        uncertain_weight=args.uncertain_weight,
+    )
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = examples_from(documents)
+    stats = dataset_stats(documents)
+    for split in splits:
+        write_examples(
+            [row for row in rows if row["split"] == split],
+            out / f"{split}.jsonl",
+        )
+    (out / "stats.json").write_text(
+        json.dumps(stats, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({"out": str(out), "stats": stats}, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -280,6 +312,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Reutiliza shards ya verificados sin regenerarlos",
     )
     synth_build.set_defaults(func=_cmd_synth_build)
+
+    fieldmap = sub.add_parser("fieldmap", help="Extractor schema-aware de campos")
+    fieldmap_sub = fieldmap.add_subparsers(dest="fieldmap_command", required=True)
+    fieldmap_data = fieldmap_sub.add_parser(
+        "data", help="Convierte los shards sintéticos en ejemplos de entrenamiento"
+    )
+    fieldmap_data.add_argument("--shards", type=Path, required=True)
+    fieldmap_data.add_argument("--out", type=Path, required=True)
+    fieldmap_data.add_argument("--splits", default="train,valid,test")
+    fieldmap_data.add_argument("--seed", type=int, default=67)
+    fieldmap_data.add_argument("--uncertain-weight", type=float, default=0.5)
+    fieldmap_data.add_argument(
+        "--augment",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Varía la descripción de cada campo (solo debería usarse en train)",
+    )
+    fieldmap_data.set_defaults(func=_cmd_fieldmap_data)
 
     shard = sub.add_parser("shard", help="Shards y manifiestos")
     shard_sub = shard.add_subparsers(dest="shard_command", required=True)
