@@ -107,6 +107,7 @@ def _cmd_fieldmap_spike(args: argparse.Namespace) -> int:
             seed=args.seed,
             limit_train=args.limit_train,
             limit_valid=args.limit_valid,
+            require_gpu=args.require_gpu,
             candidates=candidates,
         ),
     )
@@ -370,6 +371,9 @@ def build_parser() -> argparse.ArgumentParser:
     fieldmap_spike.add_argument("--batch-docs", type=int, default=8)
     fieldmap_spike.add_argument("--batch-qa", type=int, default=16)
     fieldmap_spike.add_argument("--seed", type=int, default=67)
+    fieldmap_spike.add_argument(
+        "--require-gpu", action="store_true", help="Falla si no hay CUDA disponible"
+    )
     fieldmap_spike.set_defaults(func=_cmd_fieldmap_spike)
 
     shard = sub.add_parser("shard", help="Shards y manifiestos")

@@ -49,6 +49,7 @@ class SpikeConfig:
     seed: int = 67
     limit_train: int | None = None
     limit_valid: int | None = None
+    require_gpu: bool = False
     candidates: tuple[str, ...] = ("biencoder", "qa")
 
 
@@ -562,6 +563,8 @@ def run_spike(
 ) -> dict[str, Any]:
     torch.manual_seed(cfg.seed)
     device = _device()
+    if cfg.require_gpu and device.type != "cuda":
+        raise RuntimeError("este spike necesita GPU; cambia el entorno de Colab a T4")
     print(f"device={device} encoder={cfg.encoder}", flush=True)
     train_docs = load_documents(
         shards, splits=[splits[0]], augment=True, seed=cfg.seed, limit=cfg.limit_train
