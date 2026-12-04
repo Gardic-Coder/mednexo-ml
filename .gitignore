@@ -50,3 +50,6 @@ reports/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Reportes de corridas del spike (locales)
+spike/

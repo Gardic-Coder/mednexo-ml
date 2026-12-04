@@ -104,6 +104,8 @@ def _cmd_fieldmap_spike(args: argparse.Namespace) -> int:
             batch_qa=args.batch_qa,
             max_length=args.max_length,
             max_width=args.max_width,
+            lr_encoder=args.lr_encoder,
+            lr_head=args.lr_head,
             seed=args.seed,
             limit_train=args.limit_train,
             limit_valid=args.limit_valid,
@@ -370,6 +372,8 @@ def build_parser() -> argparse.ArgumentParser:
     fieldmap_spike.add_argument("--max-width", type=int, default=10)
     fieldmap_spike.add_argument("--batch-docs", type=int, default=8)
     fieldmap_spike.add_argument("--batch-qa", type=int, default=16)
+    fieldmap_spike.add_argument("--lr-encoder", type=float, default=3e-5)
+    fieldmap_spike.add_argument("--lr-head", type=float, default=1e-3)
     fieldmap_spike.add_argument("--seed", type=int, default=67)
     fieldmap_spike.add_argument(
         "--require-gpu", action="store_true", help="Falla si no hay CUDA disponible"

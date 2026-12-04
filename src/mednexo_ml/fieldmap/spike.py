@@ -46,7 +46,7 @@ class SpikeConfig:
     lr_head: float = 1e-3
     max_length: int = 320
     max_width: int = 10
-    positive_weight: float = 200.0
+    positive_weight: float = 50.0
     seed: int = 67
     limit_train: int | None = None
     limit_valid: int | None = None
@@ -607,6 +607,7 @@ def run_spike(
             valid_docs,
             predict_biencoder,
             max_length=cfg.max_length,
+            thresholds=(0.2, 0.3, 0.4, 0.5, 0.7, 0.9),
         )
         predictions, latencies = predict_biencoder(
             model, bundle, valid_docs, max_length=cfg.max_length, threshold=threshold
@@ -649,7 +650,7 @@ def run_spike(
             valid_docs,
             predict_qa,
             max_length=cfg.max_length,
-            thresholds=(0.05, 0.1, 0.2),
+            thresholds=(1e-6, 1e-5, 1e-4, 1e-3),
         )
         predictions, latencies = predict_qa(
             model, bundle, valid_docs, max_length=cfg.max_length, threshold=threshold
