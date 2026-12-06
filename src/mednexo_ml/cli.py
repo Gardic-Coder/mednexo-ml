@@ -14,16 +14,24 @@ from mednexo_ml.rag import (
     CurationError,
     EmbedError,
     PackageError,
+    SourcesError,
     chunk_corpus,
     compare_models_pilot,
     curate_corpus,
     embed_corpus,
+    evaluate_rag,
     extract_corpus,
+    generate_attributions_markdown,
     generate_ed25519_keypair,
+    load_golden_set,
+    make_sqlite_fts5_retriever,
     pack_release,
+    query_sqlite_rag,
     sync_artifacts_to_hf,
     validate_corpus,
+    validate_sources_registry,
     verify_release,
+    write_eval_reports,
 )
 
 
@@ -309,6 +317,61 @@ def _cmd_rag_keygen(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rag_sources(args: argparse.Namespace) -> int:
+    report = validate_sources_registry(
+        args.registry,
+        profile=args.profile,
+        verify_files_dir=args.verify_files_dir,
+    )
+    if args.attributions_out:
+        out_path = generate_attributions_markdown(args.registry, args.attributions_out)
+        report["attributions_path"] = str(out_path)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_eval(args: argparse.Namespace) -> int:
+    golden = load_golden_set(args.golden)
+    if args.retriever == "fts5":
+        retriever = make_sqlite_fts5_retriever(args.db)
+    else:
+        from mednexo_ml.rag.embed import SentenceTransformerEmbedder
+
+        emb = SentenceTransformerEmbedder(args.model, device=args.device)
+
+        def retriever(query: str, top_k: int) -> list[dict[str, Any]]:
+            q_vec = emb.encode([f"{args.query_prefix}{query}"])[0]
+            return query_sqlite_rag(args.db, q_vec, top_k=top_k)
+
+    report = evaluate_rag(
+        golden,
+        retriever,
+        platform=args.platform,
+        top_k=args.top_k,
+        min_score_threshold=args.min_score,
+        min_recall_at_5=args.min_recall_at_5,
+        min_citation_accuracy=args.min_citation_accuracy,
+        min_abstention_accuracy=args.min_abstention_accuracy,
+    )
+    json_p, md_p = write_eval_reports(report, args.out)
+    print(
+        json.dumps(
+            {
+                "platform": report["platform"],
+                "gate_passed": report["gate"]["passed"],
+                "metrics": report["metrics"],
+                "json_report": str(json_p),
+                "md_report": str(md_p),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    if args.fail_on_gate and not report["gate"]["passed"]:
+        return 1
+    return 0
+
+
 def _cmd_rag_sync_hf(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
@@ -461,6 +524,32 @@ def build_parser() -> argparse.ArgumentParser:
     r_key.add_argument("--out-dir", type=Path, default=Path("rag_artifacts/keys"))
     r_key.set_defaults(func=_cmd_rag_keygen)
 
+    r_src = rag_sub.add_parser(
+        "sources", help="Fase 0A (#220): validar registro de fuentes y licencias"
+    )
+    r_src.add_argument("--registry", type=Path, default=Path("configs/sources.yaml"))
+    r_src.add_argument("--profile", choices=["dev", "production"], default="dev")
+    r_src.add_argument("--verify-files-dir", type=Path, default=None)
+    r_src.add_argument("--attributions-out", type=Path, default=None)
+    r_src.set_defaults(func=_cmd_rag_sources)
+
+    r_eval = rag_sub.add_parser("eval", help="Gate (#225): evaluar Recall@5, MRR, citas y 0 PII")
+    r_eval.add_argument("--db", type=Path, required=True)
+    r_eval.add_argument("--golden", type=Path, default=Path("configs/eval_golden.jsonl"))
+    r_eval.add_argument("--out", type=Path, default=Path("rag_artifacts/06_eval"))
+    r_eval.add_argument("--platform", choices=["mobile_dlc", "server_pwa"], default="mobile_dlc")
+    r_eval.add_argument("--retriever", choices=["dense", "fts5"], default="dense")
+    r_eval.add_argument("--model", default="intfloat/multilingual-e5-small")
+    r_eval.add_argument("--query-prefix", default="query: ")
+    r_eval.add_argument("--device", default=None)
+    r_eval.add_argument("--top-k", type=int, default=5)
+    r_eval.add_argument("--min-score", type=float, default=0.72)
+    r_eval.add_argument("--min-recall-at-5", type=float, default=0.75)
+    r_eval.add_argument("--min-citation-accuracy", type=float, default=0.90)
+    r_eval.add_argument("--min-abstention-accuracy", type=float, default=0.80)
+    r_eval.add_argument("--fail-on-gate", action="store_true")
+    r_eval.set_defaults(func=_cmd_rag_eval)
+
     r_sync = rag_sub.add_parser("sync-hf", help="Subir rag_artifacts/ a Hugging Face privado")
     r_sync.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
     r_sync.add_argument("--artifacts-dir", type=Path, default=None)
@@ -485,6 +574,7 @@ def main(argv: list[str] | None = None) -> int:
         CurationError,
         EmbedError,
         PackageError,
+        SourcesError,
         FileNotFoundError,
         ValueError,
         ImportError,
