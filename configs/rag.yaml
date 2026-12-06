@@ -5,13 +5,43 @@ inputs:
   pdfs_dir: MaterialRAG/PDF
   cie10_csv: MaterialRAG/cie-10.csv
 
-work_dir: work/rag
-output_dir: output/rag
+artifacts_dir: rag_artifacts
+
+validation:
+  min_chars_per_page: 40
+  auto_repair: true
+
+extraction:
+  batch_pages: 25
+  resume: true
+
+routing:
+  default_target: movil+servidor
+  solo_servidor_patterns:
+    - "*Farreras*"
 
 chunking:
   target_tokens: 450
   max_tokens: 512
   overlap_tokens: 50
+  min_chunk_tokens: 40
+  prune_headings:
+    - "indice"
+    - "indice general"
+    - "indice alfabetico"
+    - "indice analitico"
+    - "tabla de contenido"
+    - "contenido"
+    - "sumario"
+    - "bibliografia"
+    - "referencias"
+    - "referencias bibliograficas"
+    - "agradecimientos"
+    - "prefacio"
+    - "prologo"
+    - "derechos de autor"
+    - "copyright"
+    - "creditos"
 
 curation:
   provider: openrouter

@@ -22,6 +22,7 @@ coverage.xml
 MaterialRAG/PDF/
 
 # Salidas intermedias, bases vectoriales y artefactos (nunca al repo)
+rag_artifacts/
 work/
 output/
 rag_out/
