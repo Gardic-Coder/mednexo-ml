@@ -37,7 +37,8 @@ mednexo-ml/
 │   └── rag.yaml               # Configuración base del pipeline RAG
 ├── docs/
 │   ├── adr/0001-repositorio-separado.md
-│   └── colab-free.md          # Guía de sesión Colab T4 para Fase 4
+│   ├── colab-free.md          # Guía de sesión Colab T4 para Fase 4
+│   └── mobile-offline-capabilities.md  # Contrato e integración de las 8 capacidades offline (e5-small)
 ├── notebooks/                 # Orquestación fina para Colab T4 (Fase 4)
 ├── scripts/
 │   └── check_no_artifacts.py  # Guardrail de higiene en CI
