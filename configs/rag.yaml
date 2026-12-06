@@ -45,7 +45,17 @@ chunking:
 
 curation:
   provider: openrouter
-  batch_mode: true
+  model: deepseek/deepseek-v4.1-flash-1017
+  compare_models:
+    - deepseek/deepseek-v4.1-flash-1017
+    - anthropic/claude-haiku-5.5
+  mode: async
+  chunks_per_request: 5
+  batch_size_requests: 500
+  concurrency: 20
+  max_retries: 3
+  temperature: 0.0
+  max_cost_usd: 5.0
   skip_cie10: true
 
 embeddings:

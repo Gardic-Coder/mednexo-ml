@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MedNexoCuratedChunk",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id",
+    "quality",
+    "drop_reason",
+    "specialty",
+    "pathology",
+    "content_type",
+    "entities",
+    "summary",
+    "clean_text"
+  ],
+  "properties": {
+    "chunk_id": {
+      "type": "string",
+      "minLength": 4
+    },
+    "quality": {
+      "type": "string",
+      "enum": ["keep", "fix", "drop"]
+    },
+    "drop_reason": {
+      "type": ["string", "null"]
+    },
+    "specialty": {
+      "type": "string",
+      "minLength": 2
+    },
+    "pathology": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "diagnostico",
+        "tratamiento",
+        "semiologia",
+        "fisiopatologia",
+        "prevencion",
+        "protocolo_urgencia",
+        "farmacologia",
+        "epidemiologia",
+        "referencia"
+      ]
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "clean_text": {
+      "type": ["string", "null"]
+    }
+  }
+}

@@ -11,7 +11,10 @@ from mednexo_ml.config import ConfigError, load_config, load_dotenv
 from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
 from mednexo_ml.rag import (
+    CurationError,
     chunk_corpus,
+    compare_models_pilot,
+    curate_corpus,
     extract_corpus,
     sync_artifacts_to_hf,
     validate_corpus,
@@ -164,6 +167,54 @@ def _cmd_rag_chunk(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rag_curate(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    cur_cfg = config.get("curation", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+
+    if args.compare:
+        summary = compare_models_pilot(
+            artifacts_dir=artifacts_dir,
+            models=args.compare,
+            target=args.target,
+            limit=args.limit or 25,
+            chunks_per_request=int(args.chunks_per_request or cur_cfg.get("chunks_per_request", 5)),
+            concurrency=int(args.concurrency or cur_cfg.get("concurrency", 5)),
+            temperature=float(cur_cfg.get("temperature", 0.0)),
+            max_retries=int(cur_cfg.get("max_retries", 3)),
+        )
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    report = curate_corpus(
+        artifacts_dir=artifacts_dir,
+        model=str(args.model or cur_cfg.get("model", "deepseek/deepseek-v4.1-flash-1017")),
+        mode=str(args.mode or cur_cfg.get("mode", "async")),
+        action=args.action,
+        target=args.target,
+        chunks_per_request=int(args.chunks_per_request or cur_cfg.get("chunks_per_request", 5)),
+        batch_size_requests=int(cur_cfg.get("batch_size_requests", 500)),
+        concurrency=int(args.concurrency or cur_cfg.get("concurrency", 12)),
+        temperature=float(cur_cfg.get("temperature", 0.0)),
+        max_retries=int(cur_cfg.get("max_retries", 3)),
+        max_cost_usd=float(
+            args.max_cost_usd if args.max_cost_usd is not None else cur_cfg.get("max_cost_usd", 3.0)
+        ),
+        limit=args.limit,
+        resume=not args.no_resume,
+        dry_run=args.dry_run,
+    )
+    if not args.dry_run and "totals" in report:
+        run = build_run(
+            config,
+            metrics={**report["totals"], **report["usage"]},
+            notes=f"Fase 3 (#222): curación OpenRouter ({report['model']})",
+        )
+        write_run(artifacts_dir / "run.json", run)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _cmd_rag_sync_hf(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
@@ -258,6 +309,29 @@ def build_parser() -> argparse.ArgumentParser:
     r_chk.add_argument("--only", action="append", default=None)
     r_chk.set_defaults(func=_cmd_rag_chunk)
 
+    r_cur = rag_sub.add_parser("curate", help="Fase 3: curación Batch/Async con OpenRouter")
+    r_cur.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_cur.add_argument("--artifacts-dir", type=Path, default=None)
+    r_cur.add_argument("--model", default=None)
+    r_cur.add_argument("--mode", choices=["async", "batch"], default=None)
+    r_cur.add_argument("--action", choices=["run", "submit", "status", "collect"], default="run")
+    r_cur.add_argument(
+        "--target", choices=["all", "movil+servidor", "solo_servidor"], default="all"
+    )
+    r_cur.add_argument("--chunks-per-request", type=int, default=None)
+    r_cur.add_argument("--concurrency", type=int, default=None)
+    r_cur.add_argument("--max-cost-usd", type=float, default=None)
+    r_cur.add_argument("--limit", type=int, default=None)
+    r_cur.add_argument("--no-resume", action="store_true")
+    r_cur.add_argument("--dry-run", action="store_true")
+    r_cur.add_argument(
+        "--compare",
+        nargs="+",
+        default=None,
+        help="Compara 2 o más modelos sobre la misma muestra piloto",
+    )
+    r_cur.set_defaults(func=_cmd_rag_curate)
+
     r_sync = rag_sub.add_parser("sync-hf", help="Subir rag_artifacts/ a Hugging Face privado")
     r_sync.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
     r_sync.add_argument("--artifacts-dir", type=Path, default=None)
@@ -276,7 +350,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (ConfigError, HubError, FileNotFoundError, ValueError, ImportError) as exc:
+    except (
+        ConfigError,
+        HubError,
+        CurationError,
+        FileNotFoundError,
+        ValueError,
+        ImportError,
+    ) as exc:
         print(f"[error] {exc}", file=sys.stderr)
         return 1
 
