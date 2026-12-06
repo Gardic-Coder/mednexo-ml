@@ -72,7 +72,14 @@ def verify_vector_parity(
 class SentenceTransformerEmbedder:
     """Wrapper sobre `sentence-transformers` para Colab GPU T4 o CPU."""
 
-    def __init__(self, model_id: str, *, device: str | None = None, fp16: bool = True) -> None:
+    def __init__(
+        self,
+        model_id: str,
+        *,
+        device: str | None = None,
+        fp16: bool = True,
+        local_files_only: bool = False,
+    ) -> None:
         try:
             import torch
             from sentence_transformers import SentenceTransformer
@@ -88,7 +95,10 @@ class SentenceTransformerEmbedder:
         if fp16 and resolved_device.startswith("cuda"):
             model_kwargs["torch_dtype"] = torch.float16
         self._model = SentenceTransformer(
-            model_id, device=resolved_device, model_kwargs=model_kwargs
+            model_id,
+            device=resolved_device,
+            model_kwargs=model_kwargs,
+            local_files_only=local_files_only,
         )
         self.dimensions = int(self._model.get_sentence_embedding_dimension())
 
