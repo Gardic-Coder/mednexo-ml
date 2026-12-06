@@ -10,6 +10,12 @@ from mednexo_ml import __version__
 from mednexo_ml.config import ConfigError, load_config
 from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
+from mednexo_ml.rag import (
+    chunk_corpus,
+    extract_corpus,
+    sync_artifacts_to_hf,
+    validate_corpus,
+)
 
 
 def _cmd_version(_args: argparse.Namespace) -> int:
@@ -94,6 +100,92 @@ def _cmd_smoke(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rag_validate(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    inputs = config.get("inputs", {})
+    val_cfg = config.get("validation", {})
+    routing = config.get("routing", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+
+    report = validate_corpus(
+        pdfs_dir=Path(args.pdfs_dir or inputs.get("pdfs_dir", "MaterialRAG/PDF")),
+        cie10_csv=Path(args.cie10_csv or inputs.get("cie10_csv", "MaterialRAG/cie-10.csv")),
+        artifacts_dir=artifacts_dir,
+        min_chars_per_page=int(val_cfg.get("min_chars_per_page", 40)),
+        solo_servidor_patterns=routing.get("solo_servidor_patterns", ["*Farreras*"]),
+        default_target=str(routing.get("default_target", "movil+servidor")),
+        auto_repair=not args.no_repair and bool(val_cfg.get("auto_repair", True)),
+        only=args.only,
+        limit=args.limit,
+    )
+    print(json.dumps({"totals": report["totals"], "cie10": report["cie10"]}, indent=2))
+    return 0
+
+
+def _cmd_rag_extract(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    val_cfg = config.get("validation", {})
+    ext_cfg = config.get("extraction", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+
+    report = extract_corpus(
+        artifacts_dir=artifacts_dir,
+        batch_pages=int(args.batch_pages or ext_cfg.get("batch_pages", 25)),
+        min_chars_per_page=int(val_cfg.get("min_chars_per_page", 40)),
+        resume=not args.no_resume and bool(ext_cfg.get("resume", True)),
+        only=args.only,
+        limit=args.limit,
+    )
+    print(json.dumps(report["totals"], ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_chunk(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    chunk_cfg = config.get("chunking", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+
+    report = chunk_corpus(
+        artifacts_dir=artifacts_dir,
+        target_tokens=int(chunk_cfg.get("target_tokens", 450)),
+        max_tokens=int(chunk_cfg.get("max_tokens", 512)),
+        overlap_tokens=int(chunk_cfg.get("overlap_tokens", 50)),
+        min_chunk_tokens=int(chunk_cfg.get("min_chunk_tokens", 40)),
+        prune_headings=chunk_cfg.get("prune_headings", ()),
+        only=args.only,
+    )
+    run = build_run(
+        config,
+        metrics=report["totals"],
+        notes="Fases 0–2 (#221): validación, extracción Markdown y chunking semántico",
+    )
+    write_run(artifacts_dir / "run.json", run)
+    print(json.dumps(report["totals"], ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_sync_hf(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+    version = args.version or f"v{config.get('version', '0.1.0')}"
+
+    summary = sync_artifacts_to_hf(
+        artifacts_dir=artifacts_dir,
+        repo_id=args.repo,
+        version_prefix=version,
+        include_repaired_pdfs=args.include_repaired_pdfs,
+        dry_run=args.dry_run,
+    )
+    print(
+        json.dumps(
+            {k: v for k, v in summary.items() if k != "files"},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mednexo-ml",
@@ -138,6 +230,43 @@ def build_parser() -> argparse.ArgumentParser:
     smoke.add_argument("--out", type=Path, required=True)
     smoke.set_defaults(func=_cmd_smoke)
 
+    rag = sub.add_parser("rag", help="Pipeline de construcción del RAG clínico (#221+)")
+    rag_sub = rag.add_subparsers(dest="rag_command", required=True)
+
+    r_val = rag_sub.add_parser("validate", help="Fase 0: validar/reparar PDFs y limpiar CIE-10")
+    r_val.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_val.add_argument("--pdfs-dir", type=Path, default=None)
+    r_val.add_argument("--cie10-csv", type=Path, default=None)
+    r_val.add_argument("--artifacts-dir", type=Path, default=None)
+    r_val.add_argument("--only", action="append", default=None)
+    r_val.add_argument("--limit", type=int, default=None)
+    r_val.add_argument("--no-repair", action="store_true")
+    r_val.set_defaults(func=_cmd_rag_validate)
+
+    r_ext = rag_sub.add_parser("extract", help="Fase 1: extraer PDFs a Markdown (PyMuPDF4LLM)")
+    r_ext.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_ext.add_argument("--artifacts-dir", type=Path, default=None)
+    r_ext.add_argument("--batch-pages", type=int, default=None)
+    r_ext.add_argument("--only", action="append", default=None)
+    r_ext.add_argument("--limit", type=int, default=None)
+    r_ext.add_argument("--no-resume", action="store_true")
+    r_ext.set_defaults(func=_cmd_rag_extract)
+
+    r_chk = rag_sub.add_parser("chunk", help="Fase 2: limpiar, podar y generar chunks JSONL")
+    r_chk.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_chk.add_argument("--artifacts-dir", type=Path, default=None)
+    r_chk.add_argument("--only", action="append", default=None)
+    r_chk.set_defaults(func=_cmd_rag_chunk)
+
+    r_sync = rag_sub.add_parser("sync-hf", help="Subir rag_artifacts/ a Hugging Face privado")
+    r_sync.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_sync.add_argument("--artifacts-dir", type=Path, default=None)
+    r_sync.add_argument("--repo", default=None)
+    r_sync.add_argument("--version", default=None)
+    r_sync.add_argument("--include-repaired-pdfs", action="store_true")
+    r_sync.add_argument("--dry-run", action="store_true")
+    r_sync.set_defaults(func=_cmd_rag_sync_hf)
+
     return parser
 
 
@@ -146,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (ConfigError, HubError, ValueError, ImportError) as exc:
+    except (ConfigError, HubError, FileNotFoundError, ValueError, ImportError) as exc:
         print(f"[error] {exc}", file=sys.stderr)
         return 1
 

@@ -28,6 +28,7 @@ dependencies = [
 [project.optional-dependencies]
 # Fases 0–3 en PC local (extracción PDF a Markdown y curación Batch).
 local = [
+  "pymupdf>=1.24",
   "pymupdf4llm>=0.0.17",
   "httpx>=0.27",
 ]

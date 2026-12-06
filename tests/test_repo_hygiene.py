@@ -47,9 +47,10 @@ def test_no_env_file_committed(repo_root: Path) -> None:
 
 
 def test_material_rag_pdfs_ignored(repo_root: Path) -> None:
-    result = subprocess.run(
-        ["git", "check-ignore", "-q", "MaterialRAG/PDF/sample.pdf"],
-        cwd=repo_root,
-        check=False,
-    )
-    assert result.returncode == 0, "MaterialRAG/PDF/ debe estar ignorado en .gitignore"
+    for sample in ("MaterialRAG/PDF/sample.pdf", "rag_artifacts/02_chunks/chunks_all.jsonl"):
+        result = subprocess.run(
+            ["git", "check-ignore", "-q", sample],
+            cwd=repo_root,
+            check=False,
+        )
+        assert result.returncode == 0, f"{sample} debe estar ignorado en .gitignore"
