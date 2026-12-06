@@ -12,6 +12,13 @@ Los módulos de cada fase se implementan según la Épica 4 de Proyecto-Clinico:
 from __future__ import annotations
 
 from mednexo_ml.rag.chunk import chunk_corpus, chunk_markdown
+from mednexo_ml.rag.curate import (
+    CurationError,
+    OpenRouterClient,
+    compare_models_pilot,
+    curate_corpus,
+    estimate_curation_cost,
+)
 from mednexo_ml.rag.extract import extract_corpus, extract_pdf_to_markdown
 from mednexo_ml.rag.sync import collect_artifact_files, sync_artifacts_to_hf
 from mednexo_ml.rag.validate import (
@@ -24,11 +31,16 @@ from mednexo_ml.rag.validate import (
 )
 
 __all__ = [
+    "CurationError",
+    "OpenRouterClient",
     "chunk_corpus",
     "chunk_markdown",
     "classify_target",
     "clean_cie10",
     "collect_artifact_files",
+    "compare_models_pilot",
+    "curate_corpus",
+    "estimate_curation_cost",
     "extract_corpus",
     "extract_pdf_to_markdown",
     "inspect_pdf",
