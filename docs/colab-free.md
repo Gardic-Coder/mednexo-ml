@@ -1,5 +1,9 @@
 # Colab Free (GPU T4) — Fase 4: Vectorización Dual
 
+> **Copia de integración:** este documento se replica en
+> `Proyecto-Clinico/docs/rag/pipeline-colab.md`. Si cambias el procedimiento,
+> actualiza ambas copias.
+
 La Fase 4 del pipeline RAG corre en una sesión gratuita de **Google Colab con GPU T4**
 para vectorizar los chunks curados (Fase 3) y el catálogo `CIE-10` (Fase 0) en paralelo.
 

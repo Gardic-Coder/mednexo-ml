@@ -1,5 +1,9 @@
 # Capacidades Offline del Modelo Móvil (`intfloat/multilingual-e5-small`) y Guía de Integración en Producción
 
+> **Copia de integración:** este documento se replica en
+> `Proyecto-Clinico/docs/rag/guia-integracion-offline.md` para los agentes del
+> producto. Si cambias el contrato, actualiza ambas copias.
+
 Este documento es el **contrato técnico y guía de integración** para llevar a producción (app móvil Flutter Android/iOS y/o servicios ligeros) las **8 capacidades clínicas offline** construidas sobre un **único modelo de embeddings** (`intfloat/multilingual-e5-small`) y la base local `rag_ligero.db` (**0 MB adicionales en el paquete DLC**).
 
 Está redactado para que un desarrollador o un agente de código que trabaje en el repositorio de producto (`Proyecto-Clinico`) pueda portar e integrar cada funcionalidad con exactitud, replicando los umbrales, prefijos, reglas de seguridad y mitigaciones ya validadas en benchmarks reales.
