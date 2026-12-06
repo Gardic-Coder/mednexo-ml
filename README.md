@@ -11,6 +11,13 @@ Este repositorio contiene **solo el flujo de trabajo para construir los RAGs**. 
 - Épica del pipeline RAG: [#195 — Épica 4: Pipeline de construcción de RAG clínico](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/195)
 - Contrato arquitectónico: [#200 — ADR 0017: RAG clínico, licencias y DLC](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/200)
 
+> **Integración en producto:** la documentación de integración y los fixtures
+> (anclas, golden sets, `sources.yaml`) se copian en `Proyecto-Clinico`
+> ([`docs/rag/`](https://github.com/Gardic-Coder/Proyecto-Clinico/tree/develop/docs/rag)
+> y [`configs/rag/`](https://github.com/Gardic-Coder/Proyecto-Clinico/tree/develop/configs/rag)).
+> Este repo sigue siendo el dueño del pipeline, de `rag_artifacts/` y de la
+> publicación en Hugging Face.
+
 ---
 
 ## 1. Arquitectura del pipeline (Fases 0 a 5)
