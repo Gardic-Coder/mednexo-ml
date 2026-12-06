@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MedNexoRagReleaseManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "previous_version",
+    "created_at",
+    "git_sha",
+    "min_app",
+    "platforms",
+    "pwa_uses_server",
+    "models",
+    "counts",
+    "artifacts",
+    "signature_ed25519"
+  ],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "previous_version": { "type": ["string", "null"] },
+    "created_at": { "type": "string", "minLength": 10 },
+    "git_sha": { "type": ["string", "null"] },
+    "min_app": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "enum": ["android", "ios"] },
+      "uniqueItems": true
+    },
+    "pwa_uses_server": { "type": "boolean", "const": true },
+    "models": {
+      "type": "object",
+      "required": ["server", "mobile"],
+      "properties": {
+        "server": {
+          "type": "object",
+          "required": ["id", "dimensions", "normalization"],
+          "properties": {
+            "id": { "type": "string" },
+            "dimensions": { "type": "integer", "minimum": 1 },
+            "normalization": { "type": "string" }
+          }
+        },
+        "mobile": {
+          "type": "object",
+          "required": [
+            "id",
+            "dimensions",
+            "normalization",
+            "dtype",
+            "quantization",
+            "passage_prefix",
+            "query_prefix"
+          ],
+          "properties": {
+            "id": { "type": "string" },
+            "dimensions": { "type": "integer", "minimum": 1 },
+            "normalization": { "type": "string" },
+            "dtype": { "type": "string", "enum": ["float32", "float16"] },
+            "quantization": { "type": "string" },
+            "passage_prefix": { "type": "string" },
+            "query_prefix": { "type": "string" }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["chunks_server", "chunks_mobile", "cie10_rows"],
+      "properties": {
+        "chunks_server": { "type": "integer", "minimum": 0 },
+        "chunks_mobile": { "type": "integer", "minimum": 0 },
+        "cie10_rows": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["rag_ligero_tarball"],
+      "properties": {
+        "rag_ligero_tarball": {
+          "type": "object",
+          "required": ["filename", "sha256", "bytes", "uncompressed_db_bytes"],
+          "properties": {
+            "filename": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "bytes": { "type": "integer", "minimum": 1 },
+            "uncompressed_db_bytes": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "onnx_model": {
+          "type": ["object", "null"],
+          "properties": {
+            "filename": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "bytes": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "signature_ed25519": { "type": ["string", "null"] }
+  }
+}

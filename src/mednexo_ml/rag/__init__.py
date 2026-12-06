@@ -19,7 +19,24 @@ from mednexo_ml.rag.curate import (
     curate_corpus,
     estimate_curation_cost,
 )
+from mednexo_ml.rag.embed import (
+    EmbedError,
+    embed_corpus,
+    l2_normalize,
+    render_pgvector_schema,
+    verify_vector_parity,
+)
 from mednexo_ml.rag.extract import extract_corpus, extract_pdf_to_markdown
+from mednexo_ml.rag.pack import (
+    PackageError,
+    build_sqlite_rag,
+    generate_ed25519_keypair,
+    pack_release,
+    query_sqlite_rag,
+    sign_manifest,
+    verify_manifest_signature,
+    verify_release,
+)
 from mednexo_ml.rag.sync import collect_artifact_files, sync_artifacts_to_hf
 from mednexo_ml.rag.validate import (
     classify_target,
@@ -32,7 +49,10 @@ from mednexo_ml.rag.validate import (
 
 __all__ = [
     "CurationError",
+    "EmbedError",
     "OpenRouterClient",
+    "PackageError",
+    "build_sqlite_rag",
     "chunk_corpus",
     "chunk_markdown",
     "classify_target",
@@ -40,12 +60,22 @@ __all__ = [
     "collect_artifact_files",
     "compare_models_pilot",
     "curate_corpus",
+    "embed_corpus",
     "estimate_curation_cost",
     "extract_corpus",
     "extract_pdf_to_markdown",
+    "generate_ed25519_keypair",
     "inspect_pdf",
+    "l2_normalize",
     "make_doc_id",
+    "pack_release",
+    "query_sqlite_rag",
+    "render_pgvector_schema",
     "repair_pdf",
+    "sign_manifest",
     "sync_artifacts_to_hf",
     "validate_corpus",
+    "verify_manifest_signature",
+    "verify_release",
+    "verify_vector_parity",
 ]
