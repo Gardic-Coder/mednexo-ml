@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from mednexo_ml.rag.cie10_suggest import Cie10Suggester, evaluate_cie10_suggestions
-from mednexo_ml.rag.embed import SentenceTransformerEmbedder
+from mednexo_ml.rag.embed import CachedEmbedder, SentenceTransformerEmbedder
 from mednexo_ml.rag.evaluate import evaluate_rag, load_golden_set
 from mednexo_ml.rag.field_mapper import (
     build_anchor_index,
@@ -19,7 +19,7 @@ from mednexo_ml.rag.field_mapper import (
     load_test_cases,
     map_clinical_text,
 )
-from mednexo_ml.rag.pack import query_sqlite_rag
+from mednexo_ml.rag.pack import SqliteRagIndex
 
 
 def _rss_mb() -> float:
@@ -46,17 +46,19 @@ def main() -> int:
     field_cases_path = Path("configs/field_mapping_test_cases.jsonl")
     cie10_cases_path = Path("configs/cie10_suggestion_cases.jsonl")
     golden_path = Path("configs/eval_golden.jsonl")
-    out_path = Path("rag_artifacts/experiments/e2e_offline_report.json")
+    out_path = Path("rag_artifacts/experiments/e2e_offline_report_polished.json")
 
     t_boot = time.perf_counter()
-    embedder = SentenceTransformerEmbedder(
+    raw_embedder = SentenceTransformerEmbedder(
         "intfloat/multilingual-e5-small", device="cpu", fp16=False
     )
+    embedder = CachedEmbedder(raw_embedder, max_size=1024)
     t_model = time.perf_counter() - t_boot
     rss_after_model = _rss_mb()
 
     anchor_index = build_anchor_index(anchors_path, embedder, prefix="query: ")
     suggester = Cie10Suggester(db_path)
+    rag_index = SqliteRagIndex(db_path)
     t_boot_total = time.perf_counter() - t_boot
     rss_after_index = _rss_mb()
 
@@ -106,10 +108,10 @@ def main() -> int:
         ms_cie = round((time.perf_counter() - t0) * 1000.0, 2)
         lat_cie.append(ms_cie)
 
-        # Paso C: Consulta RAG clínica con citas exactas
+        # Paso C: Consulta RAG clínica híbrida (RRF: coseno denso + FTS5 BM25) en memoria
         t0 = time.perf_counter()
         q_vec = embedder.encode([f"query: {rag_q}"])[0]
-        rag_hits = query_sqlite_rag(db_path, q_vec, top_k=3)
+        rag_hits = rag_index.query_hybrid(rag_q, q_vec, top_k=3)
         ms_rag = round((time.perf_counter() - t0) * 1000.0, 2)
         lat_rag.append(ms_rag)
 
@@ -144,18 +146,60 @@ def main() -> int:
 
     rss_after_interleaved = _rss_mb()
 
-    # --- 2) Evaluaciones formales de calidad de las 3 capacidades ---
+    # Simulación de turno en caliente (edición/consulta repetida aprovechando CachedEmbedder LRU)
+    t_warm = time.perf_counter()
+    c0, q0 = field_cases[0], rag_queries_per_case[0]
+    m0 = map_clinical_text(
+        c0["raw_text"],
+        anchor_index,
+        embedder,
+        threshold=0.85,
+        min_margin=0.005,
+        scoring="top2_mean",
+        pre_segmented=[s["text"] for s in c0["segments"]],
+    )
+    dx_ant0 = ". ".join(
+        p
+        for p in (
+            m0["fields"].get("IMPRESION_DIAGNOSTICA", ""),
+            m0["fields"].get("ANTECEDENTES", ""),
+        )
+        if p
+    )
+    _ = suggester.suggest_in_note(
+        dx_ant0 or c0["raw_text"], embedder, top_k=3, min_score=0.84, prefix="query: "
+    )
+    _ = rag_index.query_hybrid(q0, embedder.encode([f"query: {q0}"])[0], top_k=3)
+    warm_turn_ms = round((time.perf_counter() - t_warm) * 1000.0, 2)
+    cache_stats_after_warm = {"hits": embedder.hits, "misses": embedder.misses}
+
+    # --- 2) Evaluaciones formales de calidad de las 3 capacidades (en frío) ---
+    embedder.clear_cache()
     field_eval = evaluate_field_mapper(field_cases, anchor_index, embedder, scoring="top2_mean")
     cie10_eval = evaluate_cie10_suggestions(cie10_cases_path, suggester, embedder, prefix="query: ")
 
     golden = load_golden_set(golden_path)
 
+    def _hybrid_retriever(query: str, top_k: int) -> list[dict[str, Any]]:
+        qv = embedder.encode([f"query: {query}"])[0]
+        return rag_index.query_hybrid(query, qv, top_k=top_k)
+
     def _dense_retriever(query: str, top_k: int) -> list[dict[str, Any]]:
         qv = embedder.encode([f"query: {query}"])[0]
-        return query_sqlite_rag(db_path, qv, top_k=top_k)
+        return rag_index.query_dense(qv, top_k=top_k)
 
     # Calibración de umbral de abstención para e5-small en rag_ligero.db (0.86)
-    rag_eval = evaluate_rag(
+    rag_eval_hybrid = evaluate_rag(
+        golden,
+        _hybrid_retriever,
+        platform="mobile_dlc",
+        top_k=5,
+        min_score_threshold=0.86,
+        min_recall_at_5=0.75,
+        min_citation_accuracy=0.90,
+        min_abstention_accuracy=0.80,
+    )
+    rag_eval_dense = evaluate_rag(
         golden,
         _dense_retriever,
         platform="mobile_dlc",
@@ -184,8 +228,10 @@ def main() -> int:
         "interleaved_latencies": {
             "field_mapping": _stats(lat_map),
             "cie10_in_note": _stats(lat_cie),
-            "rag_query": _stats(lat_rag),
+            "rag_query_hybrid": _stats(lat_rag),
             "full_turn_3_ops": _stats([t["total_turn_ms"] for t in interleaved_trace]),
+            "warm_cached_turn_3_ops_ms": warm_turn_ms,
+            "lru_cache_stats": cache_stats_after_warm,
         },
         "quality_metrics": {
             "field_mapping": {
@@ -203,12 +249,18 @@ def main() -> int:
                 "recall_at_5": cie10_eval["recall_at_5"],
                 "avg_term_ms": cie10_eval["avg_term_latency_ms"],
             },
-            "rag_retrieval_225": {
-                "platform": rag_eval["platform"],
-                "gate_passed": rag_eval["gate"]["passed"],
-                "gate_checks": rag_eval["gate"]["checks"],
-                "metrics": rag_eval["metrics"],
-                "slices_specialty": rag_eval["slices"]["by_specialty"],
+            "rag_retrieval_225_hybrid_rrf": {
+                "platform": rag_eval_hybrid["platform"],
+                "gate_passed": rag_eval_hybrid["gate"]["passed"],
+                "gate_checks": rag_eval_hybrid["gate"]["checks"],
+                "metrics": rag_eval_hybrid["metrics"],
+                "slices_specialty": rag_eval_hybrid["slices"]["by_specialty"],
+            },
+            "rag_retrieval_225_dense_baseline": {
+                "platform": rag_eval_dense["platform"],
+                "gate_passed": rag_eval_dense["gate"]["passed"],
+                "metrics": rag_eval_dense["metrics"],
+                "slices_specialty": rag_eval_dense["slices"]["by_specialty"],
             },
         },
         "interleaved_turns": interleaved_trace,

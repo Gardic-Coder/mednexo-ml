@@ -16,7 +16,13 @@ from mednexo_ml.rag.embed import Embedder, l2_normalize
 # Delimitadores para aislar frases diagnósticas/síntomas dentro de una nota médica
 # (sin cortar decimales como 38.8 ni dos puntos de signos vitales como TA:, PA:, FC:, FR:, Temp:, SpO2:).
 _CLAUSE_SPLIT_RE = re.compile(
-    r"(?:(?<!\d)\.(?!\d)+|[;\n]+|(?<!\bTA)(?<!\bPA)(?<!\bFC)(?<!\bFR)(?<!\bTemp)(?<!\bSpO2):\s+|\s+,\s+|\s+(?:versus|vs\.?|y\s+adem[aá]s|y\s+posible|y\s+probable)\s+|\s+y\s+(?=[a-záéíóúüñ]{4,}))",
+    r"(?:(?<!\d)\.(?!\d)+|[;\n]+|(?<!\bTA)(?<!\bPA)(?<!\bFC)(?<!\bFR)(?<!\bTemp)(?<!\bSpO2):\s+|,\s+|\s+(?:versus|vs\.?|y\s+adem[aá]s|y\s+posible|y\s+probable)\s+|\s+y\s+(?=[a-záéíóúüñ]{4,}))",
+    re.IGNORECASE,
+)
+_NEGATION_RE = re.compile(
+    r"^(?:el\s+paciente\s+|la\s+paciente\s+|paciente\s+)?"
+    r"(?:niega|no\s+refiere|no\s+presenta|sin\s+antecedentes|sin\s+historia|"
+    r"sin\s+signos\s+de|descarta|ausencia\s+de|negativo\s+para)\b",
     re.IGNORECASE,
 )
 _LEAD_IN_RE = re.compile(
@@ -103,7 +109,7 @@ def extract_candidate_spans(note_text: str) -> list[dict[str, Any]]:
             idx = note_text.find(raw)
         pos = max(pos, idx + len(raw)) if idx != -1 else pos
 
-        if _NON_DIAGNOSTIC_RE.search(raw):
+        if _NON_DIAGNOSTIC_RE.search(raw) or _NEGATION_RE.search(raw):
             continue
 
         cleaned = _LEAD_IN_RE.sub("", raw).strip(" ,;.")

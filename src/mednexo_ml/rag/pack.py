@@ -6,6 +6,7 @@ import base64
 import csv
 import json
 import os
+import re
 import sqlite3
 import tarfile
 from datetime import UTC, datetime
@@ -313,6 +314,239 @@ def query_sqlite_rag(
             }
         )
     return results
+
+
+_FTS_STOPWORDS = frozenset(
+    {
+        "con",
+        "como",
+        "cual",
+        "cuales",
+        "del",
+        "desde",
+        "donde",
+        "entre",
+        "esta",
+        "este",
+        "estos",
+        "estas",
+        "hay",
+        "las",
+        "los",
+        "mas",
+        "para",
+        "pero",
+        "por",
+        "que",
+        "sin",
+        "sobre",
+        "sus",
+        "una",
+        "uno",
+        "unos",
+        "unas",
+    }
+)
+
+
+def _build_fts_or_query(query_text: str, max_tokens: int = 8) -> str:
+    tokens = [
+        t
+        for t in re.findall(r"[A-Za-zÁÉÍÓÚÜáéíóúüÑñ0-9]+", query_text.lower())
+        if len(t) >= 3 and t not in _FTS_STOPWORDS
+    ]
+    if not tokens:
+        return ""
+    # Mantener orden de aparición sin duplicados
+    unique_tokens = list(dict.fromkeys(tokens))[:max_tokens]
+    return " OR ".join(f'"{t}"' for t in unique_tokens)
+
+
+class SqliteRagIndex:
+    """Índice en memoria sobre `chunks` + FTS5 BM25 en `rag_ligero.db` para búsqueda híbrida RRF."""
+
+    def __init__(self, db_path: Path) -> None:
+        if not db_path.is_file():
+            raise FileNotFoundError(f"No existe la base SQLite: {db_path}")
+        self.db_path = db_path
+        conn = sqlite3.connect(db_path)
+        try:
+            rows = conn.execute(
+                "SELECT chunk_id, doc_id, source_file, page_start, page_end, section, "
+                "specialty, summary, text, embedding FROM chunks"
+            ).fetchall()
+        finally:
+            conn.close()
+
+        self._rows: list[dict[str, Any]] = []
+        self._id_to_idx: dict[str, int] = {}
+        vecs: list[np.ndarray] = []
+        for idx, r in enumerate(rows):
+            self._rows.append(
+                {
+                    "chunk_id": r[0],
+                    "doc_id": r[1],
+                    "source_file": r[2],
+                    "page_start": r[3],
+                    "page_end": r[4],
+                    "section": r[5],
+                    "specialty": r[6],
+                    "summary": r[7],
+                    "text": r[8],
+                }
+            )
+            self._id_to_idx[r[0]] = idx
+            vecs.append(np.frombuffer(r[9], dtype="<f4"))
+
+        if vecs:
+            mat = np.vstack(vecs).astype(np.float32)
+            norms = np.linalg.norm(mat, axis=1, keepdims=True)
+            norms = np.where(norms == 0.0, 1.0, norms)
+            self.matrix = (mat / norms).astype(np.float32)
+        else:
+            self.matrix = np.zeros((0, 0), dtype=np.float32)
+
+    def _normalize_query(self, query_vector: np.ndarray) -> np.ndarray:
+        q = np.asarray(query_vector, dtype=np.float32).reshape(-1)
+        norm = float(np.linalg.norm(q))
+        if norm > 0:
+            q = q / norm
+        return q
+
+    def query_dense(
+        self,
+        query_vector: np.ndarray,
+        *,
+        top_k: int = 5,
+        specialty: str | None = None,
+    ) -> list[dict[str, Any]]:
+        if not self._rows:
+            return []
+        q = self._normalize_query(query_vector)
+        scores = self.matrix @ q
+        if specialty:
+            mask = np.array([r["specialty"] == specialty for r in self._rows], dtype=bool)
+            if not np.any(mask):
+                return []
+            scores = np.where(mask, scores, -np.inf)
+
+        k = min(top_k, len(self._rows))
+        top_indices = np.argsort(-scores)[:k]
+        results = []
+        for idx in top_indices:
+            i = int(idx)
+            if not np.isfinite(scores[i]):
+                continue
+            results.append({**self._rows[i], "score": round(float(scores[i]), 6)})
+        return results
+
+    def _query_fts_ids(
+        self, query_text: str, *, limit: int = 20, specialty: str | None = None
+    ) -> list[str]:
+        fts_q = _build_fts_or_query(query_text)
+        if not fts_q:
+            return []
+        conn = sqlite3.connect(self.db_path)
+        try:
+            rows = conn.execute(
+                "SELECT chunk_id FROM chunks_fts WHERE chunks_fts MATCH ? "
+                "ORDER BY bm25(chunks_fts) LIMIT ?",
+                (fts_q, limit * 2 if specialty else limit),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+        finally:
+            conn.close()
+
+        ids = [r[0] for r in rows if r[0] in self._id_to_idx]
+        if specialty:
+            ids = [cid for cid in ids if self._rows[self._id_to_idx[cid]]["specialty"] == specialty]
+        return ids[:limit]
+
+    def query_hybrid(
+        self,
+        query_text: str,
+        query_vector: np.ndarray,
+        *,
+        top_k: int = 5,
+        rrf_k: int = 60,
+        dense_weight: float = 0.65,
+        fts_weight: float = 0.35,
+        specialty: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Fusión híbrida RRF (coseno denso + SQLite FTS5 BM25) preservando `score` coseno real."""
+        if not self._rows:
+            return []
+
+        q = self._normalize_query(query_vector)
+        all_dense_scores = self.matrix @ q
+        pool_k = min(len(self._rows), max(20, top_k * 4))
+
+        if specialty:
+            mask = np.array([r["specialty"] == specialty for r in self._rows], dtype=bool)
+            if not np.any(mask):
+                return []
+            masked_scores = np.where(mask, all_dense_scores, -np.inf)
+        else:
+            masked_scores = all_dense_scores
+
+        dense_indices = [
+            int(i)
+            for i in np.argsort(-masked_scores)[:pool_k]
+            if np.isfinite(masked_scores[int(i)])
+        ]
+        fts_ids = self._query_fts_ids(query_text, limit=pool_k, specialty=specialty)
+
+        rrf_scores: dict[int, float] = {}
+        fts_ranks: dict[int, int] = {}
+        for rank, idx in enumerate(dense_indices, 1):
+            rrf_scores[idx] = rrf_scores.get(idx, 0.0) + dense_weight / (rrf_k + rank)
+
+        for rank, cid in enumerate(fts_ids, 1):
+            idx = self._id_to_idx[cid]
+            rrf_scores[idx] = rrf_scores.get(idx, 0.0) + fts_weight / (rrf_k + rank)
+            fts_ranks[idx] = rank
+
+        ranked = sorted(
+            rrf_scores.items(),
+            key=lambda item: (item[1], float(all_dense_scores[item[0]])),
+            reverse=True,
+        )[:top_k]
+
+        results = []
+        for idx, rrf_val in ranked:
+            results.append(
+                {
+                    **self._rows[idx],
+                    "score": round(float(all_dense_scores[idx]), 6),
+                    "rrf_score": round(float(rrf_val), 6),
+                    "fts_rank": fts_ranks.get(idx),
+                }
+            )
+        return results
+
+
+def query_sqlite_rag_hybrid(
+    db_path: Path,
+    query_text: str,
+    query_vector: np.ndarray,
+    *,
+    top_k: int = 5,
+    rrf_k: int = 60,
+    dense_weight: float = 0.65,
+    fts_weight: float = 0.35,
+    specialty: str | None = None,
+) -> list[dict[str, Any]]:
+    """Consulta híbrida RRF (denso + FTS5 BM25) de conveniencia sobre `rag_ligero.db`."""
+    return SqliteRagIndex(db_path).query_hybrid(
+        query_text,
+        query_vector,
+        top_k=top_k,
+        rrf_k=rrf_k,
+        dense_weight=dense_weight,
+        fts_weight=fts_weight,
+        specialty=specialty,
+    )
 
 
 def pack_release(

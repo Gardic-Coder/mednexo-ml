@@ -6,6 +6,7 @@ import csv
 import gzip
 import json
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -102,6 +103,50 @@ class SentenceTransformerEmbedder:
             convert_to_numpy=True,
         )
         return l2_normalize(vecs)
+
+
+class CachedEmbedder:
+    """Wrapper LRU ligero sobre cualquier `Embedder` para evitar re-vectorizar frases repetidas."""
+
+    def __init__(self, inner: Embedder, *, max_size: int = 1024) -> None:
+        self._inner = inner
+        self.model_id = inner.model_id
+        self.dimensions = inner.dimensions
+        self.max_size = max(1, max_size)
+        self._cache: OrderedDict[str, np.ndarray] = OrderedDict()
+        self.hits = 0
+        self.misses = 0
+
+    def encode(self, texts: list[str], *, batch_size: int = 64) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dimensions), dtype=np.float32)
+
+        missing_texts: list[str] = []
+        missing_seen: set[str] = set()
+        for t in texts:
+            if t in self._cache:
+                self._cache.move_to_end(t)
+                self.hits += 1
+            else:
+                self.misses += 1
+                if t not in missing_seen:
+                    missing_seen.add(t)
+                    missing_texts.append(t)
+
+        if missing_texts:
+            new_vecs = self._inner.encode(missing_texts, batch_size=batch_size)
+            for t, vec in zip(missing_texts, new_vecs, strict=True):
+                self._cache[t] = vec
+                self._cache.move_to_end(t)
+                while len(self._cache) > self.max_size:
+                    self._cache.popitem(last=False)
+
+        return np.vstack([self._cache[t] for t in texts]).astype(np.float32)
+
+    def clear_cache(self) -> None:
+        self._cache.clear()
+        self.hits = 0
+        self.misses = 0
 
 
 def render_pgvector_schema(server_dims: int = 1024) -> str:

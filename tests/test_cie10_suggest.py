@@ -10,8 +10,8 @@ from mednexo_ml.rag.cie10_suggest import (
     evaluate_cie10_suggestions,
     extract_candidate_spans,
 )
-from mednexo_ml.rag.embed import l2_normalize
-from mednexo_ml.rag.pack import build_sqlite_rag
+from mednexo_ml.rag.embed import CachedEmbedder, l2_normalize
+from mednexo_ml.rag.pack import SqliteRagIndex, build_sqlite_rag
 
 
 class _MiniCieEmbedder:
@@ -109,3 +109,68 @@ def test_cie10_suggester_and_evaluation(tmp_path: Path) -> None:
     )
     ev = evaluate_cie10_suggestions(cases_p, suggester, emb, prefix="")
     assert ev["recall_at_1"] == 1.0
+
+
+def test_extract_candidate_spans_skips_negations() -> None:
+    neg_note = "Niega alergias a medicamentos, niega cirugías previas, niega enfermedades crónicas."
+    assert extract_candidate_spans(neg_note) == []
+
+    mixed = (
+        "Diabetes tipo 2, niega alergias, dengue sin signos de alarma, sin antecedentes de asma."
+    )
+    spans = [s["original_span"].lower() for s in extract_candidate_spans(mixed)]
+    assert any("diabetes tipo 2" in s for s in spans)
+    assert any("dengue sin signos de alarma" in s for s in spans)
+    assert all("alergias" not in s and "asma" not in s for s in spans)
+
+
+def test_cached_embedder_reuses_vectors() -> None:
+    emb = CachedEmbedder(_MiniCieEmbedder(), max_size=4)
+    v1 = emb.encode(["presión alta", "covid-19"])
+    assert emb.misses == 2 and emb.hits == 0
+    v2 = emb.encode(["presión alta", "covid-19"])
+    assert emb.misses == 2 and emb.hits == 2
+    assert np.allclose(v1, v2)
+
+
+def test_sqlite_rag_hybrid_rrf_boosts_lexical_match(tmp_path: Path) -> None:
+    emb = _MiniCieEmbedder()
+    chunks = [
+        {
+            "chunk_id": "c1",
+            "doc_id": "aiepi_doc",
+            "source_file": "aiepi.pdf",
+            "page_start": 10,
+            "page_end": 10,
+            "section": "AIEPI",
+            "text": "Evaluación de signos de peligro general en niños según protocolo AIEPI.",
+            "metadata": {"specialty": "pediatria", "summary": "Signos de peligro AIEPI"},
+        },
+        {
+            "chunk_id": "c2",
+            "doc_id": "otro_doc",
+            "source_file": "otro.pdf",
+            "page_start": 1,
+            "page_end": 1,
+            "section": "General",
+            "text": "Hipertensión esencial crónica en adultos mayores.",
+            "metadata": {"specialty": "cardiologia", "summary": "Hipertensión"},
+        },
+    ]
+    # Vectores casi idénticos para forzar que FTS5 BM25 desempaten/promuevan c1 vía RRF
+    chunk_vecs = l2_normalize(np.ones((2, 16), dtype=np.float32))
+    db_path = tmp_path / "rag_hybrid.db"
+    build_sqlite_rag(
+        db_path,
+        chunks=chunks,
+        chunk_vectors=chunk_vecs,
+        cie10_rows=[],
+        cie10_vectors=np.zeros((0, 16), dtype=np.float32),
+        meta={"version": "0.1.0"},
+    )
+    index = SqliteRagIndex(db_path)
+    q_vec = emb.encode(["signos de peligro AIEPI"])[0]
+    hits = index.query_hybrid("signos de peligro AIEPI", q_vec, top_k=2)
+    assert hits[0]["chunk_id"] == "c1"
+    assert hits[0]["fts_rank"] == 1
+    assert "rrf_score" in hits[0]
