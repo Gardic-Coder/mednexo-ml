@@ -1,0 +1,12 @@
+{"term":"presión alta","style":"coloquial","expected_code_prefixes":["I10","I11","I15"]}
+{"term":"azúcar alta diabetes tipo 2","style":"coloquial","expected_code_prefixes":["E11"]}
+{"term":"infección de orina","style":"coloquial","expected_code_prefixes":["N390","N39.0","N30"]}
+{"term":"piedras en la vesícula","style":"coloquial","expected_code_prefixes":["K80"]}
+{"term":"piedras en el riñón","style":"coloquial","expected_code_prefixes":["N20"]}
+{"term":"ataque al corazón infarto","style":"coloquial","expected_code_prefixes":["I21","I22"]}
+{"term":"derrame cerebral","style":"coloquial","expected_code_prefixes":["I61","I63","I64"]}
+{"term":"anemia por falta de hierro","style":"coloquial","expected_code_prefixes":["D50"]}
+{"term":"covid-19 virus identificado","style":"abreviado","expected_code_prefixes":["U07.1","U071"]}
+{"term":"apendicitis aguda","style":"clinico","expected_code_prefixes":["K35"]}
+{"term":"paludismo cerebral por Plasmodium falciparum","style":"clinico","expected_code_prefixes":["B500","B50.0"]}
+{"term":"neumonía adquirida en la comunidad","style":"clinico","expected_code_prefixes":["J18","J15","J13","J17"]}

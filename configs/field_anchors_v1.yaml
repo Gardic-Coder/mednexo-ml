@@ -1,0 +1,65 @@
+schema: 1
+template_id: historia_clinica_v1
+version: "0.1.0"
+fallback_section: POR_UBICAR
+
+sections:
+  MOTIVO_CONSULTA:
+    description: "Razón principal por la que el paciente acude a consulta o urgencias y síntomas actuales."
+    anchors:
+      - "Acude por dolor abdominal de 3 días de evolución"
+      - "Consulta por fiebre, malestar general y tos seca"
+      - "Viene a control de tensión arterial y resultados de laboratorio"
+      - "Refiere cefalea intensa pulsátil desde ayer por la tarde"
+      - "Paciente traído a urgencias por dificultad respiratoria progresiva"
+      - "Presenta dolor torácico opresivo irradiado a brazo izquierdo"
+      - "Acude por cuadro de diarrea acuosa y vómitos desde hace 24 horas"
+      - "Consulta por caída desde su propia altura con dolor en tobillo derecho"
+
+  ANTECEDENTES:
+    description: "Antecedentes personales patológicos, quirúrgicos, alergias, medicación habitual y familiares."
+    anchors:
+      - "Hipertenso diagnosticado hace 5 años en tratamiento con losartán"
+      - "Alérgico a la penicilina y a los AINES"
+      - "Cirugía de apendicectomía en la infancia sin complicaciones"
+      - "El paciente cuenta que es diabético tipo 2 y toma metformina diaria"
+      - "Niega alergias medicamentosas conocidas y niega cirugías previas"
+      - "Antecedente familiar de madre diabética y padre con infarto de miocardio"
+      - "Fumador de 10 cigarrillos diarios desde hace 15 años, niega alcohol"
+      - "Asma bronquial en la niñez, actualmente sin crisis ni inhaladores"
+
+  EXAMEN_FISICO:
+    description: "Hallazgos objetivos de la exploración física y signos vitales medidos."
+    anchors:
+      - "Paciente consciente, orientado, hidratado, frecuencia cardíaca 85 lpm, abdomen blando depresible"
+      - "Ruidos cardíacos rítmicos sin soplos, murmullo vesicular conservado sin agregados"
+      - "Tensión arterial 120/80 mmHg, frecuencia respiratoria 18 rpm, temperatura 37.5 grados, saturación 98 por ciento"
+      - "Abdomen blando, depresible, doloroso a la palpación en fosa ilíaca derecha sin signos de irritación peritoneal"
+      - "Orofaringe hiperémica sin exudados, cuello móvil sin adenopatías palpables"
+      - "Examen neurológico sin déficit focal, Glasgow 15 puntos, pupilas isocóricas normorreactivas"
+      - "Extremidades simétricas sin edemas, pulsos periféricos presentes y llenado capilar menor a 2 segundos"
+      - "Auscultación pulmonar con crepitantes bibasales y sibilancias espiratorias difusas"
+
+  IMPRESION_DIAGNOSTICA:
+    description: "Diagnóstico presuntivo, síndrome clínico planteado o diagnóstico diferencial."
+    anchors:
+      - "Se plantea neumonía adquirida en la comunidad"
+      - "Cuadro compatible con dengue sin signos de alarma"
+      - "Impresión diagnóstica: crisis hipertensiva tipo urgencia hipertensiva"
+      - "Sospecha clínica de apendicitis aguda versus gastroenteritis infecciosa"
+      - "Diagnóstico presuntivo de infección del tracto urinario no complicada"
+      - "Síndrome coronario agudo a descartar, probable angina inestable"
+      - "Se concluye descompensación hiperglicémica en paciente diabético conocido"
+      - "Diagnóstico de esguince de tobillo derecho grado II"
+
+  PLAN_TRATAMIENTO:
+    description: "Indicaciones terapéuticas, fármacos, dosis, paraclínicos, imágenes, signos de alarma y seguimiento."
+    anchors:
+      - "Se indica amoxicilina 500 mg cada 8 horas por 7 días vía oral"
+      - "Solicitar hematología completa, química sanguínea y radiografía de tórax"
+      - "Administrar paracetamol 500 mg cada 6 horas en caso de fiebre o dolor"
+      - "Hidratación oral abundante, reposo relativo y control en 48 horas"
+      - "Se inicia losartán 50 mg al día y dieta hiposódica estricta"
+      - "Referir a valoración por cardiología y realizar electrocardiograma de 12 derivaciones"
+      - "Explicar signos de alarma para acudir de inmediato a emergencia"
+      - "Indicar hidratación parenteral con solución fisiológica 0.9 por ciento y observación"
