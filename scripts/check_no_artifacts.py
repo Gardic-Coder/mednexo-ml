@@ -31,7 +31,10 @@ FORBIDDEN = (
     ".png",
     ".jpg",
     ".jpeg",
+    ".pem",
+    ".key",
 )
+FORBIDDEN_NAMES = (".env", ".env.local", ".env.production", "id_rsa", "id_ed25519")
 
 
 def tracked_files() -> list[str]:
@@ -43,12 +46,16 @@ def tracked_files() -> list[str]:
 
 
 def main() -> int:
-    offenders = [name for name in tracked_files() if name.lower().endswith(FORBIDDEN)]
+    offenders = [
+        name
+        for name in tracked_files()
+        if name.lower().endswith(FORBIDDEN) or name.rsplit("/", 1)[-1].lower() in FORBIDDEN_NAMES
+    ]
     if not offenders:
-        print("higiene OK: no hay artefactos versionados")
+        print("higiene OK: no hay artefactos ni secretos versionados")
         return 0
     for name in offenders:
-        print(f"[error] artefacto prohibido: {name}", file=sys.stderr)
+        print(f"[error] artefacto o secreto prohibido: {name}", file=sys.stderr)
     return 1
 
 

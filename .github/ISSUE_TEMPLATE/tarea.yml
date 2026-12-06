@@ -1,12 +1,12 @@
-name: Tarea ML
-description: Trabajo interno de datos, entrenamiento, evaluación o infraestructura
+name: Tarea RAG / ML
+description: Trabajo interno del pipeline RAG clínico, evaluación o infraestructura
 title: "<tipo>(<scope>): "
 labels: ["type/feature"]
 body:
   - type: markdown
     attributes:
       value: |
-        El backlog del producto vive en Proyecto-Clinico (#59–#64).
+        El backlog del producto vive en Proyecto-Clinico (Épica #195: #220–#225).
         Usa esta plantilla solo para tareas internas de este repo.
   - type: textarea
     id: objetivo
@@ -27,21 +27,19 @@ body:
     attributes:
       label: Carril
       options:
+        - lane/rag
         - lane/data
-        - lane/fieldmap
-        - lane/ocr
-        - lane/asr
-        - lane/infra
         - lane/eval
+        - lane/infra
         - lane/docs
     validations:
       required: true
   - type: checkboxes
     id: privacidad
     attributes:
-      label: Privacidad
+      label: Privacidad e Higiene
       options:
-        - label: El trabajo usa solo datos sintéticos o públicos con licencia.
+        - label: El trabajo usa solo datos sintéticos o públicos con licencia verificada.
           required: true
-        - label: No se subirán artefactos al repo de código.
+        - label: No se subirán PDFs, bases vectoriales, pesos ni secretos al repo.
           required: true

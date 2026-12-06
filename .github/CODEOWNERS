@@ -1,0 +1,4 @@
+# Revisión obligatoria del propietario para cambios críticos de CI, licencias y pipeline RAG
+* @Gardic-Coder
+/.github/ @Gardic-Coder
+/configs/sources.yaml @Gardic-Coder
