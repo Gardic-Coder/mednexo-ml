@@ -1,4 +1,4 @@
-.PHONY: help install install-train test lint fmt smoke hygiene check clean
+.PHONY: help install install-local install-colab test lint fmt smoke hygiene check clean
 
 PY ?= python3
 VENV ?= .venv
@@ -12,8 +12,11 @@ install: ## Crea el entorno e instala dependencias de desarrollo (sin GPU)
 	$(BIN)/pip install --upgrade pip
 	$(BIN)/pip install -e ".[dev]"
 
-install-train: ## Instala también las dependencias de entrenamiento (torch, etc.)
-	$(BIN)/pip install -e ".[dev,train]"
+install-local: ## Instala dependencias locales para Fases 0–3 (PyMuPDF4LLM, OpenRouter)
+	$(BIN)/pip install -e ".[dev,local]"
+
+install-colab: ## Instala dependencias de vectorización en GPU (Fase 4 en Colab)
+	$(BIN)/pip install -e ".[colab]"
 
 test: ## Ejecuta la suite de tests
 	$(BIN)/pytest
@@ -26,10 +29,10 @@ fmt: ## Formatea el código
 	$(BIN)/ruff format .
 	$(BIN)/ruff check --fix .
 
-smoke: ## Pipeline local completo con 8 muestras sintéticas
-	$(BIN)/mednexo-ml smoke --out /tmp/mednexo-ml-smoke
+smoke: ## Valida configuración base y escritura de procedencia
+	$(BIN)/mednexo-ml smoke --config configs/rag.yaml --out /tmp/mednexo-ml-smoke
 
-hygiene: ## Falla si hay datos, pesos o binarios versionados
+hygiene: ## Falla si hay PDFs, bases vectoriales, pesos o binarios versionados
 	$(PY) scripts/check_no_artifacts.py
 
 check: lint test smoke hygiene ## Lo mismo que corre el CI

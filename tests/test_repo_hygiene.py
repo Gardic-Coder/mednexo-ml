@@ -1,8 +1,16 @@
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
-FORBIDDEN = {
+FORBIDDEN = (
+    ".pdf",
+    ".db",
+    ".sqlite",
+    ".sqlite3",
+    ".parquet",
+    ".tar.gz",
+    ".zst",
     ".onnx",
     ".onnx.data",
     ".pt",
@@ -20,24 +28,28 @@ FORBIDDEN = {
     ".png",
     ".jpg",
     ".jpeg",
-    ".pdf",
-}
-
-IGNORED_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache"}
+)
 
 
-def _walk(root: Path):
-    for path in root.rglob("*"):
-        if any(part in IGNORED_DIRS for part in path.parts):
-            continue
-        if path.is_file():
-            yield path
+def _tracked_files(repo_root: Path) -> list[str]:
+    output = subprocess.check_output(["git", "ls-files"], cwd=repo_root, text=True)
+    return [line for line in output.splitlines() if line]
 
 
 def test_no_artifacts_committed(repo_root: Path) -> None:
-    offenders = [path for path in _walk(repo_root) if path.suffix.lower() in FORBIDDEN]
-    assert not offenders, f"artefactos prohibidos en el repo: {offenders}"
+    offenders = [name for name in _tracked_files(repo_root) if name.lower().endswith(FORBIDDEN)]
+    assert not offenders, f"artefactos prohibidos versionados en git: {offenders}"
 
 
-def test_no_env_file(repo_root: Path) -> None:
-    assert not (repo_root / ".env").exists(), "no se commitea .env"
+def test_no_env_file_committed(repo_root: Path) -> None:
+    tracked = set(_tracked_files(repo_root))
+    assert ".env" not in tracked, "no se commitea .env"
+
+
+def test_material_rag_pdfs_ignored(repo_root: Path) -> None:
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "MaterialRAG/PDF/sample.pdf"],
+        cwd=repo_root,
+        check=False,
+    )
+    assert result.returncode == 0, "MaterialRAG/PDF/ debe estar ignorado en .gitignore"

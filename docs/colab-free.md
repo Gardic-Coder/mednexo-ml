@@ -1,75 +1,22 @@
-# Colab free: límites y disciplina de reanudación
+# Colab Free (GPU T4) — Fase 4: Vectorización Dual
 
-El entrenamiento corre en **Google Colab free**. No se usa Colab Pro. El diseño
-asume sesiones cortas, cortes y pérdida de `/content`.
+La Fase 4 del pipeline RAG corre en una sesión gratuita de **Google Colab con GPU T4**
+para vectorizar los chunks curados (Fase 3) y el catálogo `CIE-10` (Fase 0) en paralelo.
 
-## 1. Reglas
+## 1. Modelos y salidas
 
-1. **Un shard por sesión.** Nada de entrenar el dataset completo de una vez.
-2. **Checkpoint cada 15 minutos** o cada N pasos, lo que ocurra primero.
-3. **Nada de estado solo en `/content`.** Todo lo importante se sube a HF.
-4. **Reanudar por manifiesto**, no por memoria de la sesión.
-5. **Sin secretos en el notebook.** `HF_TOKEN` se lee de Colab Secrets.
-6. **Sin datos reales.** Solo corpus sintético o público con licencia.
-
-## 2. Ciclo de una sesión
-
-```text
-1. Abrir notebook de la tarea
-2. Clonar mednexo-ml (público, sin token)
-3. pip install -e .
-4. Leer HF_TOKEN de Secrets
-5. Descargar manifest.jsonl de Gardic/mednexo-data
-6. pending(manifest) → elegir el primer shard pendiente
-7. Entrenar / procesar ese shard (< 3 h)
-8. Subir checkpoint + actualizar manifiesto (atómico)
-9. Imprimir resumen y terminar
-```
-
-Si la sesión se corta en el paso 7, el shard sigue `pending` o `running` y se
-reprocesa. Si se corta en el 8, la escritura atómica evita un manifiesto a medias.
-
-## 3. Presupuesto de tiempo
-
-| Fase | Objetivo | Límite práctico |
+| Destino | Modelo de embeddings | Artefacto de salida |
 |---|---|---|
-| Instalación | deps + clon | < 10 min |
-| Datos | descargar shard | < 5 min |
-| Entrenamiento | 1 shard | < 2 h 30 min |
-| Subida | checkpoint + manifiesto | < 15 min |
-| Margen | cortes de Colab | 15 min |
+| **Servidor (VPS `pgvector`)** | `BAAI/bge-m3` | Dump/parquet de vectores + metadatos |
+| **Móvil Offline (DLC Flutter)** | `intfloat/multilingual-e5-small` | `rag_ligero.db` (SQLite + tabla `CIE-10`, ≤ 150 MB comprimido) |
 
-Si el shard tarda más, se parte en shards más pequeños (`shard_size` en el YAML).
+Ambos artefactos comparten exactamente los mismos `chunk_id` y se acompañan de un
+manifiesto con hashes SHA-256, versiones de modelos y dimensiones.
 
-## 4. Checkpoints
+## 2. Reglas de sesión
 
-- Formato: `checkpoint-<step>.pt` + `optimizer.pt` + `trainer_state.json`.
-- Se suben a `Gardic/mednexo-runs` o al repo del modelo, según tamaño.
-- El nombre incluye el `git_sha` y el `config_hash` para trazabilidad.
-- Un checkpoint sin `run.json` no se considera válido.
-
-## 5. Qué hacer si Colab se corta
-
-1. Abrir de nuevo el notebook.
-2. Ejecutar la celda de estado: `mednexo-ml shard status`.
-3. Si el shard está `running` pero no hay checkpoint reciente, se marca `pending`.
-4. Relanzar; el manifiesto salta los `done`.
-5. No borrar shards `failed` sin registrar el motivo en el issue.
-
-## 6. GPU y cuota
-
-- Colab free asigna GPU de forma variable; el código no asume un modelo concreto.
-- Si no hay GPU, el notebook debe fallar con un mensaje claro, no entrenar en CPU.
-- No se usan túneles, ni descargas masivas, ni se evaden los límites de Colab.
-- El CI del repo corre en CPU y no depende de Colab.
-
-## 7. Smoke de HF
-
-`notebooks/00_hf_smoke.ipynb` valida en 2 minutos:
-
-- el token de Secrets,
-- la creación/verificación de un repo privado,
-- la subida de un JSON,
-- la descarga y verificación de sha256.
-
-Si ese notebook falla, no se lanza ningún entrenamiento.
+1. **Sin secretos en el notebook**: `HF_TOKEN` se lee desde **Colab Secrets**.
+2. **La lógica vive en `src/mednexo_ml/`**: el notebook clona el repo, instala `.[colab]` y llama al CLI.
+3. **Nada queda solo en `/content`**: los artefactos generados y su `run.json` se suben a HF privado o Google Drive antes de cerrar la sesión.
+4. **Sin datos reales de pacientes**: solo literatura médica curada y catálogo `CIE-10`.
+5. **Presupuesto de sesión**: ~20–30 minutos en T4 gratis (muy por debajo del límite de corte).
