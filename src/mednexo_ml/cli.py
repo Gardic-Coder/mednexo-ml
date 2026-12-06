@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from mednexo_ml import __version__
-from mednexo_ml.config import ConfigError, load_config
+from mednexo_ml.config import ConfigError, load_config, load_dotenv
 from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
 from mednexo_ml.rag import (
@@ -271,6 +271,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

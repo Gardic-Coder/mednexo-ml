@@ -7,6 +7,17 @@ import pytest
 
 from mednexo_ml import __version__
 from mednexo_ml.cli import main
+from mednexo_ml.config import load_dotenv
+
+
+def test_load_dotenv_sets_missing_vars(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text('HF_TOKEN="hf_test_123"\n# comentario\nEMPTY=\n', encoding="utf-8")
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    assert load_dotenv(env_file) is True
+    import os
+
+    assert os.environ["HF_TOKEN"] == "hf_test_123"
 
 
 def test_version(capsys: pytest.CaptureFixture[str]) -> None:
