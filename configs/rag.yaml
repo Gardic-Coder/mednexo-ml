@@ -61,9 +61,26 @@ curation:
 embeddings:
   server:
     model: BAAI/bge-m3
+    dimensions: 1024
+    normalize: true
+    batch_size: 64
+    include_cie10: true
     target_store: pgvector
   mobile:
     model: intfloat/multilingual-e5-small
+    dimensions: 384
+    normalize: true
+    dtype: float32
+    passage_prefix: "passage: "
+    query_prefix: "query: "
+    batch_size: 128
     quantization: int8
     target_store: sqlite
     max_compressed_mb: 150
+
+release:
+  min_app: "0.2.0"
+  platforms:
+    - android
+    - ios
+  pwa_uses_server: true

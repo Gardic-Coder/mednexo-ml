@@ -12,12 +12,18 @@ from mednexo_ml.hub import HubClient, HubError
 from mednexo_ml.provenance import build_run, write_run
 from mednexo_ml.rag import (
     CurationError,
+    EmbedError,
+    PackageError,
     chunk_corpus,
     compare_models_pilot,
     curate_corpus,
+    embed_corpus,
     extract_corpus,
+    generate_ed25519_keypair,
+    pack_release,
     sync_artifacts_to_hf,
     validate_corpus,
+    verify_release,
 )
 
 
@@ -215,6 +221,94 @@ def _cmd_rag_curate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_rag_embed(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    emb_cfg = config.get("embeddings", {})
+    srv_cfg = emb_cfg.get("server", {})
+    mob_cfg = emb_cfg.get("mobile", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+
+    report = embed_corpus(
+        artifacts_dir=artifacts_dir,
+        server_model=str(args.server_model or srv_cfg.get("model", "BAAI/bge-m3")),
+        mobile_model=str(
+            args.mobile_model or mob_cfg.get("model", "intfloat/multilingual-e5-small")
+        ),
+        mobile_passage_prefix=str(mob_cfg.get("passage_prefix", "passage: ")),
+        server_batch_size=int(srv_cfg.get("batch_size", 64)),
+        mobile_batch_size=int(mob_cfg.get("batch_size", 128)),
+        include_cie10_server=bool(srv_cfg.get("include_cie10", True)),
+        device=args.device,
+        limit=args.limit,
+        skip_server=args.skip_server,
+        skip_mobile=args.skip_mobile,
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_pack(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    emb_mob = config.get("embeddings", {}).get("mobile", {})
+    rel_cfg = config.get("release", {})
+    artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
+    version = str(args.version or config.get("version", "0.1.0"))
+
+    priv_pem = (
+        Path(args.private_key_file).read_text(encoding="utf-8") if args.private_key_file else None
+    )
+    summary = pack_release(
+        artifacts_dir=artifacts_dir,
+        version=version,
+        previous_version=args.previous_version,
+        min_app=str(args.min_app or rel_cfg.get("min_app", "0.2.0")),
+        max_compressed_mb=float(emb_mob.get("max_compressed_mb", 150.0)),
+        private_key_pem=priv_pem,
+        query_prefix=str(emb_mob.get("query_prefix", "query: ")),
+        passage_prefix=str(emb_mob.get("passage_prefix", "passage: ")),
+        onnx_model_path=args.onnx_model,
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_verify(args: argparse.Namespace) -> int:
+    pub_pem = (
+        Path(args.public_key_file).read_text(encoding="utf-8") if args.public_key_file else None
+    )
+    result = verify_release(
+        args.release_dir,
+        platform=args.platform,
+        app_version=args.app_version,
+        public_key_pem=pub_pem,
+        max_compressed_mb=args.max_compressed_mb,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_rag_keygen(args: argparse.Namespace) -> int:
+    priv_pem, pub_pem = generate_ed25519_keypair()
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    priv_path = out_dir / "rag_signing_private.pem"
+    pub_path = out_dir / "rag_signing_public.pem"
+    priv_path.write_text(priv_pem, encoding="utf-8")
+    pub_path.write_text(pub_pem, encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "private_key": str(priv_path),
+                "public_key": str(pub_path),
+                "warning": "NUNCA commitees rag_signing_private.pem; guárdala en .env o Colab Secrets.",
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def _cmd_rag_sync_hf(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     artifacts_dir = Path(args.artifacts_dir or config.get("artifacts_dir", "rag_artifacts"))
@@ -332,6 +426,41 @@ def build_parser() -> argparse.ArgumentParser:
     )
     r_cur.set_defaults(func=_cmd_rag_curate)
 
+    r_emb = rag_sub.add_parser("embed", help="Fase 4A (#223): vectorización dual (bge-m3 + e5)")
+    r_emb.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_emb.add_argument("--artifacts-dir", type=Path, default=None)
+    r_emb.add_argument("--server-model", default=None)
+    r_emb.add_argument("--mobile-model", default=None)
+    r_emb.add_argument("--device", default=None)
+    r_emb.add_argument("--limit", type=int, default=None)
+    r_emb.add_argument("--skip-server", action="store_true")
+    r_emb.add_argument("--skip-mobile", action="store_true")
+    r_emb.set_defaults(func=_cmd_rag_embed)
+
+    r_pack = rag_sub.add_parser("pack", help="Fase 4B (#224): empaquetar SQLite y firmar release")
+    r_pack.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
+    r_pack.add_argument("--artifacts-dir", type=Path, default=None)
+    r_pack.add_argument("--version", default=None)
+    r_pack.add_argument("--previous-version", default=None)
+    r_pack.add_argument("--min-app", default=None)
+    r_pack.add_argument("--private-key-file", type=Path, default=None)
+    r_pack.add_argument("--onnx-model", type=Path, default=None)
+    r_pack.set_defaults(func=_cmd_rag_pack)
+
+    r_ver = rag_sub.add_parser(
+        "verify", help="Verificar integridad, firma y plataforma del release"
+    )
+    r_ver.add_argument("--release-dir", type=Path, required=True)
+    r_ver.add_argument("--platform", default="android")
+    r_ver.add_argument("--app-version", default="0.2.0")
+    r_ver.add_argument("--public-key-file", type=Path, default=None)
+    r_ver.add_argument("--max-compressed-mb", type=float, default=150.0)
+    r_ver.set_defaults(func=_cmd_rag_verify)
+
+    r_key = rag_sub.add_parser("keygen", help="Generar par de claves Ed25519 para firmar releases")
+    r_key.add_argument("--out-dir", type=Path, default=Path("rag_artifacts/keys"))
+    r_key.set_defaults(func=_cmd_rag_keygen)
+
     r_sync = rag_sub.add_parser("sync-hf", help="Subir rag_artifacts/ a Hugging Face privado")
     r_sync.add_argument("--config", type=Path, default=Path("configs/rag.yaml"))
     r_sync.add_argument("--artifacts-dir", type=Path, default=None)
@@ -354,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
         ConfigError,
         HubError,
         CurationError,
+        EmbedError,
+        PackageError,
         FileNotFoundError,
         ValueError,
         ImportError,

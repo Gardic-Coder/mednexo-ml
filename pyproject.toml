@@ -19,6 +19,7 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
+  "cryptography>=42.0",
   "huggingface_hub>=0.26,<1",
   "jsonschema>=4.22",
   "numpy>=1.26",
@@ -34,6 +35,7 @@ local = [
 ]
 # Fase 4 en Google Colab GPU T4 (vectorización dual: bge-m3 + e5-small).
 colab = [
+  "onnxruntime>=1.19",
   "sentence-transformers>=3.0",
   "torch>=2.3",
   "transformers>=4.42",
