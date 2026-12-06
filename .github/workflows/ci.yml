@@ -5,6 +5,7 @@ on:
     branches: [develop]
   pull_request:
     branches: [develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +23,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Higiene de artefactos y secretos
+        run: make hygiene
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -41,6 +47,3 @@ jobs:
 
       - name: Smoke end-to-end
         run: make smoke
-
-      - name: Higiene de artefactos
-        run: make hygiene

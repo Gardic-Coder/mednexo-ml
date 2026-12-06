@@ -428,7 +428,10 @@ async def _run_async_groups(
     temperature: float,
     max_retries: int,
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
-    import httpx
+    try:
+        import httpx
+    except ImportError:
+        httpx = None  # type: ignore[assignment]
 
     sem = asyncio.Semaphore(max(1, concurrency))
     new_curated: dict[str, dict[str, Any]] = {}
@@ -443,7 +446,7 @@ async def _run_async_groups(
     }
     lock = asyncio.Lock()
 
-    async def process_group(http_client: httpx.AsyncClient, group: list[dict[str, Any]]) -> None:
+    async def process_group(http_client: Any, group: list[dict[str, Any]]) -> None:
         messages = build_curation_messages(group)
         expected_ids = {c["chunk_id"] for c in group}
         async with sem:
@@ -514,8 +517,11 @@ async def _run_async_groups(
                 for c in group:
                     failed.append({"chunk_id": c["chunk_id"], "error": last_error})
 
-    async with httpx.AsyncClient(timeout=client.timeout) as http_client:
-        await asyncio.gather(*(process_group(http_client, g) for g in groups))
+    if httpx is not None:
+        async with httpx.AsyncClient(timeout=client.timeout) as http_client:
+            await asyncio.gather(*(process_group(http_client, g) for g in groups))
+    else:
+        await asyncio.gather(*(process_group(None, g) for g in groups))
 
     return new_curated, failed, stats
 
