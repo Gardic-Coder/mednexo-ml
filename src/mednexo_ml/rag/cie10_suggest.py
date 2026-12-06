@@ -14,9 +14,9 @@ import numpy as np
 from mednexo_ml.rag.embed import Embedder, l2_normalize
 
 # Delimitadores para aislar frases diagnósticas/síntomas dentro de una nota médica
-# (sin cortar en dos puntos de signos vitales como TA:, PA:, FC:, FR:, Temp:, SpO2:).
+# (sin cortar decimales como 38.8 ni dos puntos de signos vitales como TA:, PA:, FC:, FR:, Temp:, SpO2:).
 _CLAUSE_SPLIT_RE = re.compile(
-    r"(?:[.;\n]+|(?<!\bTA)(?<!\bPA)(?<!\bFC)(?<!\bFR)(?<!\bTemp)(?<!\bSpO2):\s+|\s+,\s+|\s+(?:versus|vs\.?|y\s+adem[aá]s|y\s+posible|y\s+probable)\s+|\s+y\s+(?=[a-záéíóúüñ]{4,}))",
+    r"(?:(?<!\d)\.(?!\d)+|[;\n]+|(?<!\bTA)(?<!\bPA)(?<!\bFC)(?<!\bFR)(?<!\bTemp)(?<!\bSpO2):\s+|\s+,\s+|\s+(?:versus|vs\.?|y\s+adem[aá]s|y\s+posible|y\s+probable)\s+|\s+y\s+(?=[a-záéíóúüñ]{4,}))",
     re.IGNORECASE,
 )
 _LEAD_IN_RE = re.compile(
@@ -171,19 +171,16 @@ class Cie10Suggester:
             conn.close()
         return {r[0] for r in rows}
 
-    def suggest_for_term(
+    def _score_vector(
         self,
-        term: str,
-        embedder: Embedder,
+        q_vec: np.ndarray,
         *,
+        term: str,
+        expanded: str,
         top_k: int = 3,
-        prefix: str = "query: ",
         fts_boost: float = 0.015,
         context_text: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Devuelve los `top_k` códigos CIE-10 más cercanos semánticamente a `term`."""
-        expanded = expand_colloquial_term(term)
-        q_vec = l2_normalize(embedder.encode([f"{prefix}{expanded}"]))[0]
         scores = (self.matrix @ q_vec).astype(np.float32)
 
         # Penalización contextual de capítulos especiales si la nota/término no menciona ese contexto.
@@ -227,6 +224,28 @@ class Cie10Suggester:
             )
         return results
 
+    def suggest_for_term(
+        self,
+        term: str,
+        embedder: Embedder,
+        *,
+        top_k: int = 3,
+        prefix: str = "query: ",
+        fts_boost: float = 0.015,
+        context_text: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Devuelve los `top_k` códigos CIE-10 más cercanos semánticamente a `term`."""
+        expanded = expand_colloquial_term(term)
+        q_vec = l2_normalize(embedder.encode([f"{prefix}{expanded}"]))[0]
+        return self._score_vector(
+            q_vec,
+            term=term,
+            expanded=expanded,
+            top_k=top_k,
+            fts_boost=fts_boost,
+            context_text=context_text,
+        )
+
     def suggest_in_note(
         self,
         note_text: str,
@@ -236,21 +255,26 @@ class Cie10Suggester:
         min_score: float = 0.83,
         prefix: str = "query: ",
     ) -> dict[str, Any]:
-        """Detecta términos clínicos en una nota y propone reemplazos CIE-10 con latencia."""
+        """Detecta términos clínicos en una nota y propone reemplazos CIE-10 en batch."""
         started = time.perf_counter()
         spans = extract_candidate_spans(note_text)
         suggestions_out: list[dict[str, Any]] = []
 
-        for span in spans:
-            hits = self.suggest_for_term(
-                span["original_span"],
-                embedder,
-                top_k=top_k,
-                prefix=prefix,
-                context_text=note_text,
+        if spans:
+            expanded_list = [expand_colloquial_term(s["original_span"]) for s in spans]
+            q_vecs = l2_normalize(
+                embedder.encode([f"{prefix}{exp}" for exp in expanded_list], batch_size=32)
             )
-            if hits and hits[0]["score"] >= min_score:
-                suggestions_out.append({**span, "suggestions": hits})
+            for span, exp, q_vec in zip(spans, expanded_list, q_vecs, strict=True):
+                hits = self._score_vector(
+                    q_vec,
+                    term=span["original_span"],
+                    expanded=exp,
+                    top_k=top_k,
+                    context_text=note_text,
+                )
+                if hits and hits[0]["score"] >= min_score:
+                    suggestions_out.append({**span, "suggestions": hits})
 
         return {
             "note_text": note_text,
