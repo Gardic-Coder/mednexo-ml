@@ -1,0 +1,256 @@
+schema: 1
+updated_at: "2026-12-06"
+contains_phi: false
+
+sources:
+  - doc_id: cie10_catalogo
+    filename: cie-10.csv
+    title: "Clasificación Internacional de Enfermedades (CIE-10) en español"
+    publisher: "OMS / icdcode.info"
+    url: "https://icd.who.int/browse10"
+    license: "CC-BY-3.0-IGO"
+    year: 2019
+    sha256: "c3963d12c44706be2bc629c2beb401cd249a51db45cc24a4e22198f771824765"
+    specialty: "general"
+    target: "cie10"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Organización Mundial de la Salud (OMS), CIE-10."
+
+  - doc_id: 03_sandoval_m_24_29_2022
+    filename: "03-sandoval-m-24-29-2022.pdf"
+    title: "Manejo clínico-terapéutico de la malaria grave"
+    publisher: "Boletín Venezolano de Infectología (Sandoval de Mora)"
+    url: "https://doi.org/10.54868/BVI.2022.33.1.3"
+    license: "CC-BY-4.0"
+    year: 2022
+    sha256: "1916e04add3484a6747fe423efea26b60999c9a9b5bd94ab4582e6ee6c9449cb"
+    specialty: "infectologia"
+    target: "movil+servidor"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Sandoval de Mora M. Bol Venez Infectol 2022;33(1):24-29 (CC BY 4.0)."
+
+  - doc_id: 9275326002_spa
+    filename: "9275326002_spa.pdf"
+    title: "Guía técnica clínica OPS/OMS (9275326002)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2020
+    sha256: "421edf8218ab2d3c171ee671d9e0beea5a7819f8687d8333eb764e71feebd2ca"
+    specialty: "medicina_interna"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Panamericana de la Salud (OPS/OMS), repositorio IRIS."
+
+  - doc_id: 9789275320884_spa
+    filename: "9789275320884-spa.pdf"
+    title: "Guía clínica OPS/OMS (ISBN 978-92-75-32088-4)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2019
+    sha256: "23815abfe3fb7b6abcdcdc24c97ed8540c508a7a3ebc9d9b79b4db86d837fc94"
+    specialty: "salud_publica"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Panamericana de la Salud (OPS/OMS), ISBN 978-92-75-32088-4."
+
+  - doc_id: 9789275324875_spa
+    filename: "9789275324875_spa.pdf"
+    title: "Guía clínica OPS/OMS (ISBN 978-92-75-32487-5)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2022
+    sha256: "37f71c2c9355563be17b3bd9ce5d7d1142cbe5eaf7c17b98d1f963660338d01f"
+    specialty: "salud_publica"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Panamericana de la Salud (OPS/OMS), ISBN 978-92-75-32487-5."
+
+  - doc_id: 9789275328699_spa
+    filename: "9789275328699_spa.pdf"
+    title: "Guía clínica OPS/OMS (ISBN 978-92-75-32869-9)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2024
+    sha256: "2f122e255617a87c375519223d8b64735733c8400757f30f824ef647ebe8f943"
+    specialty: "medicina_interna"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Panamericana de la Salud (OPS/OMS), ISBN 978-92-75-32869-9."
+
+  - doc_id: a95076_spa
+    filename: "a95076_spa.pdf"
+    title: "Documento técnico OMS (a95076)"
+    publisher: "OMS"
+    url: "https://iris.who.int/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2018
+    sha256: "fa19ff4edf532d301af18565d6b611786d8917804585aa354e6b95d5be1f279c"
+    specialty: "salud_publica"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Mundial de la Salud (OMS), documento a95076."
+
+  - doc_id: atls_10a_ed_manual_en_espanol
+    filename: "ATLS 10a Ed Manual en español.pdf"
+    title: "ATLS: Soporte Vital Avanzado en Trauma (10.ª Edición)"
+    publisher: "American College of Surgeons"
+    url: "https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/"
+    license: "PROPRIETARY"
+    year: 2018
+    sha256: "ffa7cc07eff26703799075fa1ec558dc9d3b2cd4f02f3687f406d36c406b6776"
+    specialty: "urgencias_trauma"
+    target: "movil+servidor"
+    allowed_use: "internal_eval_only"
+    contains_phi: false
+    attribution: "American College of Surgeons, ATLS 10th Edition (uso restringido a evaluación interna)."
+
+  - doc_id: bates_guia_de_exploracion_fisica_e_historia_clinica_12a_edicion
+    filename: "Bates_Guia_de_Exploracion_Fisica_e_Historia_Clinica_12a_Edicion.pdf"
+    title: "Bates: Guía de Exploración Física e Historia Clínica (12.ª Edición)"
+    publisher: "Wolters Kluwer"
+    url: "https://shop.lww.com/"
+    license: "PROPRIETARY"
+    year: 2017
+    sha256: "9b0850dccfd5daa42cfdd7004d75d1638bdc6a3a80db852b72626bf3e443b5e8"
+    specialty: "semiologia"
+    target: "movil+servidor"
+    allowed_use: "internal_eval_only"
+    contains_phi: false
+    attribution: "Bickley LS, Wolters Kluwer, Bates 12.ª ed. (uso restringido a evaluación interna)."
+
+  - doc_id: ca_manual_estudiante_11_07
+    filename: "CA_manual_estudiante_11_07.pdf"
+    title: "Manual del estudiante de atención clínica integrada (AIEPI/OPS)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2011
+    sha256: "439ef3a2f87b5a36f558a107a080e281e367cd36eedf97df1febc1d4e0a87fad"
+    specialty: "pediatria"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "OPS/OMS, Manual del estudiante AIEPI."
+
+  - doc_id: ca_quadros_procedimientos_11_07
+    filename: "CA_Quadros_procedimientos_11_07.pdf"
+    title: "Cuadros de procedimientos clínicos (AIEPI/OPS)"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2011
+    sha256: "f812018bdf1230ebbe8a93edb345d658df0f9c20b471e3b4ebf969da90b2f15b"
+    specialty: "pediatria"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "OPS/OMS, Cuadros de procedimientos AIEPI."
+
+  - doc_id: farreras_rozman_medicina_interna_20a_ed_rozman_cardellach
+    filename: "Farreras_Rozman_Medicina_Interna_20a_ed_Rozman,_Cardellach.pdf"
+    title: "Farreras-Rozman: Medicina Interna (20.ª Edición)"
+    publisher: "Elsevier"
+    url: "https://www.elsevier.com/"
+    license: "PROPRIETARY"
+    year: 2024
+    sha256: "97e53fceb3ccbcf3b3cde99bb1dee88a72fbfaece1976a38f5e2d83c7d378a33"
+    specialty: "medicina_interna"
+    target: "solo_servidor"
+    allowed_use: "internal_eval_only"
+    contains_phi: false
+    attribution: "Rozman C, Cardellach F, Elsevier, 20.ª ed. (uso restringido a evaluación interna)."
+
+  - doc_id: itadmin_journal_manager_dv_2_05_com5_ftn
+    filename: "itadmin,+Journal+manager,+DV-2-05-Com5-FTN.pdf"
+    title: "Comunicación clínica breve (DV-2-05)"
+    publisher: "Revista Médica Acceso Abierto"
+    url: "https://doaj.org/"
+    license: "CC-BY-4.0"
+    year: 2020
+    sha256: "9d30452c824b4412e4b0e37500f41654a09f9f52afadded124904f50faf0431d"
+    specialty: "general"
+    target: "movil+servidor"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Artículo de acceso abierto (CC BY 4.0)."
+
+  - doc_id: manual_de_procedimientos_para_la_vigilancia_y_el
+    filename: "Manual_de_procedimientos_para_la_vigilancia_y_el%.pdf"
+    title: "Manual de procedimientos para la vigilancia y el control epidemiológico"
+    publisher: "Ministerio de Salud / OPS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2021
+    sha256: "f90adeca109b3552662c52a589e29ab89c3b00af631745bfb8123bd08da9d525"
+    specialty: "salud_publica"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Manual oficial de vigilancia epidemiológica (OPS/MS)."
+
+  - doc_id: si_clinico1
+    filename: "si-clinico1.pdf"
+    title: "Síntesis clínica OPS/OMS — Módulo 1"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2021
+    sha256: "bfa0d970ea170a3a3854d0bb035eacca713a68c883a5c0221ca1bab614a02075"
+    specialty: "medicina_interna"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "OPS/OMS, Síntesis clínica Módulo 1."
+
+  - doc_id: si_clinico2
+    filename: "si-clinico2.pdf"
+    title: "Síntesis clínica OPS/OMS — Módulo 2"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2021
+    sha256: "72e0043342cf361980388f54c6879d102cd4233a7c69bf31fe7c74c44911f988"
+    specialty: "medicina_interna"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "OPS/OMS, Síntesis clínica Módulo 2."
+
+  - doc_id: si_clinico3
+    filename: "si-clinico3.pdf"
+    title: "Síntesis clínica OPS/OMS — Módulo 3"
+    publisher: "OPS/OMS"
+    url: "https://iris.paho.org/"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2021
+    sha256: "b61eaa483ef08643e9cbbe2a9bdd085662f1f003e2eba67a1e2cb83b2aa7a0d9"
+    specialty: "medicina_interna"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "OPS/OMS, Síntesis clínica Módulo 3."
+
+  - doc_id: who_mhp_hps_eml_2022_02_spa
+    filename: "WHO-MHP-HPS-EML-2022.02-spa.pdf"
+    title: "Lista Modelo OMS de Medicamentos Esenciales (2022)"
+    publisher: "OMS"
+    url: "https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines"
+    license: "CC-BY-NC-SA-3.0-IGO"
+    year: 2022
+    sha256: "e493146ce7de7c6eaf67163f1e84c487ca39fb9f4fb266532a369a5ab77c4ac2"
+    specialty: "farmacologia"
+    target: "movil+servidor"
+    allowed_use: "non_commercial_only"
+    contains_phi: false
+    attribution: "Organización Mundial de la Salud (OMS), Lista Modelo EML 2022."

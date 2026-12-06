@@ -26,6 +26,13 @@ from mednexo_ml.rag.embed import (
     render_pgvector_schema,
     verify_vector_parity,
 )
+from mednexo_ml.rag.evaluate import (
+    evaluate_rag,
+    load_golden_set,
+    make_sqlite_fts5_retriever,
+    scan_pii_leaks,
+    write_eval_reports,
+)
 from mednexo_ml.rag.extract import extract_corpus, extract_pdf_to_markdown
 from mednexo_ml.rag.pack import (
     PackageError,
@@ -36,6 +43,12 @@ from mednexo_ml.rag.pack import (
     sign_manifest,
     verify_manifest_signature,
     verify_release,
+)
+from mednexo_ml.rag.sources import (
+    SourcesError,
+    generate_attributions_markdown,
+    load_sources_registry,
+    validate_sources_registry,
 )
 from mednexo_ml.rag.sync import collect_artifact_files, sync_artifacts_to_hf
 from mednexo_ml.rag.validate import (
@@ -52,6 +65,7 @@ __all__ = [
     "EmbedError",
     "OpenRouterClient",
     "PackageError",
+    "SourcesError",
     "build_sqlite_rag",
     "chunk_corpus",
     "chunk_markdown",
@@ -62,20 +76,28 @@ __all__ = [
     "curate_corpus",
     "embed_corpus",
     "estimate_curation_cost",
+    "evaluate_rag",
     "extract_corpus",
     "extract_pdf_to_markdown",
+    "generate_attributions_markdown",
     "generate_ed25519_keypair",
     "inspect_pdf",
     "l2_normalize",
+    "load_golden_set",
+    "load_sources_registry",
     "make_doc_id",
+    "make_sqlite_fts5_retriever",
     "pack_release",
     "query_sqlite_rag",
     "render_pgvector_schema",
     "repair_pdf",
+    "scan_pii_leaks",
     "sign_manifest",
     "sync_artifacts_to_hf",
     "validate_corpus",
+    "validate_sources_registry",
     "verify_manifest_signature",
     "verify_release",
     "verify_vector_parity",
+    "write_eval_reports",
 ]
