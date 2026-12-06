@@ -15,10 +15,8 @@ _PACKAGES = (
     "mednexo-ml",
     "huggingface_hub",
     "numpy",
-    "pillow",
     "pyyaml",
     "jsonschema",
-    "onnx",
 )
 
 

@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from mednexo_ml.shards.manifest import sha256_file
+from mednexo_ml.hashing import sha256_file
 
 
 class HubError(RuntimeError):

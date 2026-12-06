@@ -18,13 +18,26 @@ build/
 htmlcov/
 coverage.xml
 
-# Datos, pesos y artefactos (nunca al repo)
+# Material fuente pesado (PDFs locales para el pipeline RAG — nunca al repo)
+MaterialRAG/PDF/
+
+# Salidas intermedias, bases vectoriales y artefactos (nunca al repo)
+work/
+output/
+rag_out/
 data/
 datasets/
 runs/
 models/
 artifacts/
 reports/
+*.pdf
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.tar.gz
+*.zst
 *.onnx
 *.onnx.data
 *.pt
@@ -42,7 +55,6 @@ reports/
 *.png
 *.jpg
 *.jpeg
-*.pdf
 
 # Notebooks
 .ipynb_checkpoints/
@@ -50,6 +62,3 @@ reports/
 # Sistema
 .DS_Store
 Thumbs.db
-
-# Reportes de corridas del spike (locales)
-spike/

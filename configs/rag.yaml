@@ -1,0 +1,29 @@
+task: rag
+version: 0.1.0
+
+inputs:
+  pdfs_dir: MaterialRAG/PDF
+  cie10_csv: MaterialRAG/cie-10.csv
+
+work_dir: work/rag
+output_dir: output/rag
+
+chunking:
+  target_tokens: 450
+  max_tokens: 512
+  overlap_tokens: 50
+
+curation:
+  provider: openrouter
+  batch_mode: true
+  skip_cie10: true
+
+embeddings:
+  server:
+    model: BAAI/bge-m3
+    target_store: pgvector
+  mobile:
+    model: intfloat/multilingual-e5-small
+    quantization: int8
+    target_store: sqlite
+    max_compressed_mb: 150

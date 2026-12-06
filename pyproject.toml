@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mednexo-ml"
-version = "0.1.0"
-description = "Entrenamiento, destilación y evaluación de modelos propios de MedNexo."
+version = "0.2.0"
+description = "Pipeline de construcción, curación, vectorización dual y evaluación del RAG clínico de MedNexo."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Gardic-Coder" }]
-keywords = ["ocr", "asr", "clinical", "distillation", "onnx"]
+keywords = ["rag", "clinical", "embeddings", "pgvector", "sqlite", "cie-10"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -22,23 +22,23 @@ dependencies = [
   "huggingface_hub>=0.26,<1",
   "jsonschema>=4.22",
   "numpy>=1.26",
-  "pillow>=10.3",
   "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
-# Dependencias pesadas: solo se instalan en Colab o en una máquina con GPU.
-train = [
-  "datasets>=2.20",
-  "onnx>=1.16",
-  "onnxruntime>=1.19",
-  "soundfile>=0.12",
+# Fases 0–3 en PC local (extracción PDF a Markdown y curación Batch).
+local = [
+  "pymupdf4llm>=0.0.17",
+  "httpx>=0.27",
+]
+# Fase 4 en Google Colab GPU T4 (vectorización dual: bge-m3 + e5-small).
+colab = [
+  "sentence-transformers>=3.0",
   "torch>=2.3",
   "transformers>=4.42",
 ]
 # CI y desarrollo local: sin torch, sin GPU, sin red.
 dev = [
-  "onnx>=1.16",
   "pytest>=8.2",
   "pytest-cov>=5.0",
   "ruff>=0.6",
@@ -49,7 +49,7 @@ mednexo-ml = "mednexo_ml.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Gardic-Coder/mednexo-ml"
-Issues = "https://github.com/Gardic-Coder/Proyecto-Clinico/issues/59"
+Issues = "https://github.com/Gardic-Coder/Proyecto-Clinico/issues/195"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mednexo_ml"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Falla si el repo versiona datos, pesos o binarios que deben vivir en HF."""
+"""Falla si el repo versiona PDFs, bases vectoriales, pesos o binarios prohibidos."""
 
 from __future__ import annotations
 
@@ -7,6 +7,13 @@ import subprocess
 import sys
 
 FORBIDDEN = (
+    ".pdf",
+    ".db",
+    ".sqlite",
+    ".sqlite3",
+    ".parquet",
+    ".tar.gz",
+    ".zst",
     ".onnx",
     ".onnx.data",
     ".pt",
@@ -24,7 +31,6 @@ FORBIDDEN = (
     ".png",
     ".jpg",
     ".jpeg",
-    ".pdf",
 )
 
 

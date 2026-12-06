@@ -1,6 +1,6 @@
 <!--
 Título del PR: <tipo>(<scope>): <resumen en imperativo>
-Ejemplos: feat(shards): manifiesto con reanudación · fix(hub): verificar sha256 al descargar
+Ejemplos: feat(rag): registro de fuentes y licencias (#220)
 Guía completa: CONTRIBUTING.md
 -->
 
@@ -12,33 +12,19 @@ Guía completa: CONTRIBUTING.md
 
 <!-- El problema que resuelve. Contexto que el reviewer no tiene. -->
 
-Closes #
+Relacionado con / Closes Gardic-Coder/Proyecto-Clinico#
 
-## Carril
+## Fase del pipeline RAG
 
-<!-- Escribe el label real (lane/*); esta lista es para el reviewer. -->
-
-- [ ] `lane/data` · corpus, datasets, shards
-- [ ] `lane/fieldmap` · extracción de campos y corrector
-- [ ] `lane/ocr` · detección/reconocimiento de texto
-- [ ] `lane/asr` · voz y hotwords
-- [ ] `lane/infra` · CI, empaquetado, HF Hub
-- [ ] `lane/eval` · métricas, benchmarks, informes
-- [ ] `lane/docs` · documentación, ADR, model cards
-
-## Tipo de cambio
-
-- [ ] Nueva funcionalidad (`feat`)
-- [ ] Corrección (`fix`)
-- [ ] Refactor (`refactor`)
-- [ ] Infra / CI (`chore`, `ci`, `build`)
-- [ ] Tests (`test`)
-- [ ] Documentación (`docs`)
-- [ ] Spike / decisión (`spike`)
+- [ ] Limpieza / Infra / CI
+- [ ] Fase 0 — Registro de fuentes y licencias (`#220`)
+- [ ] Fases 0–2 — Validación, extracción Markdown y chunking (`#221`)
+- [ ] Fase 3 — Curación Batch OpenRouter (`#222`)
+- [ ] Fase 4 — Vectorización dual Colab T4 (`#223`)
+- [ ] Fases 4–5 — Empaquetado, firma y publicación (`#224`)
+- [ ] Gate — Evaluación de recuperación y seguridad (`#225`)
 
 ## Cómo probar
-
-<!-- Comandos exactos. Si hay pasos manuales, dilos. -->
 
 ```bash
 make check
@@ -48,9 +34,7 @@ make check
 
 - [ ] `make check` pasa en local.
 - [ ] No hay PHI real ni datos de pacientes.
-- [ ] No hay pesos, datasets ni binarios en el diff.
+- [ ] No hay PDFs (`MaterialRAG/PDF/`), bases vectoriales, pesos ni binarios en el diff.
 - [ ] No hay tokens ni `.env`.
-- [ ] Si toca el contrato del catálogo, actualicé `docs/catalog-contract.md`.
-- [ ] Si cambia comportamiento, actualicé README/docs.
-- [ ] Si produce un modelo, enlacé `run.json` y el informe de gate.
+- [ ] Si cambia comportamiento, actualicé `README.md` / `docs/`.
 - [ ] El PR enlaza su issue de `Proyecto-Clinico`.
